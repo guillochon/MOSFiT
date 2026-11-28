@@ -85,12 +85,25 @@ def test_diffusion_unchanged_where_old_scheme_did_not_overflow():
      [0.62, 0.27, 0.15, 0.096, 0.067, 0.038, 0.025]),
 ])
 def test_constraint_constants_match_chevalier_table(s, Bfs, As):
-    """The old hard-coded values agree with csm_table.dat to <0.5% in beta_F;
-    A differs by up to ~11% (s=2, n=14), the table being what the engine uses."""
+    """csm_table.dat reproduces Chevalier (1982) Table 1 to its printed
+    precision (A is quoted to 2 significant figures, e.g. 0.12 vs 0.1238)."""
     c = CSMConstraints(name='csmconstraints', model=_StubModel())
     for n, bf, a in zip([6, 7, 8, 9, 10, 12, 14], Bfs, As):
         assert abs(c._Bf_func([n, s])[0] / bf - 1) < 0.005
-        assert abs(c._A_func([n, s])[0] / a - 1) < 0.12
+        assert abs(c._A_func([n, s])[0] / a - 1) < 0.035
+
+
+def test_csm_table_is_smooth():
+    """The previous table had ~1-25% integration noise in A; ln A should be
+    a smooth function of n at every s."""
+    import os
+    import mosfit
+    tab = np.loadtxt(os.path.join(os.path.dirname(mosfit.__file__), 'models',
+                                  'csm', 'data', 'csm_table.dat'),
+                     delimiter=',')
+    for s in np.unique(tab[:, 0]):
+        lnA = np.log(tab[np.isclose(tab[:, 0], s), 4])
+        assert np.max(np.abs(np.diff(lnA, 2))) < 0.06
 
 
 def test_constraint_constants_vary_with_intermediate_s():
