@@ -139,7 +139,13 @@ class Nester(Sampler):
                 ncall0 = ncall
                 loglstar = res.loglstar
                 self._logz = res.logz
-                logzvar = res.logzvar
+                # dynesty >= 3.2 dropped `logzvar` from IteratorResult; fall
+                # back to the Skilling estimate Var(ln Z) ~ H / nlive (used
+                # only for the progress display; the final error comes from
+                # `results.logzerr`).
+                logzvar = getattr(res, 'logzvar', None)
+                if logzvar is None:
+                    logzvar = max(float(res.h), 0.0) / self._nlive
                 nc = res.nc
                 eff = res.eff
                 delta_logz = res.delta_logz
