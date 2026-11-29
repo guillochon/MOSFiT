@@ -220,6 +220,7 @@ class Fitter(object):
                    post_burn=None,
                    gibbs=False,
                    slice_sampler_steps=-1,
+                   live_points_per_dim=None,
                    smooth_times=-1,
                    extrapolate_time=0.0,
                    limit_fitting_mjds=False,
@@ -472,6 +473,7 @@ class Fitter(object):
                             frack_step=frack_step,
                             gibbs=gibbs,
                             slice_sampler_steps=slice_sampler_steps,
+                            live_points_per_dim=live_points_per_dim,
                             pool=pool,
                             output_path=output_path,
                             suffix=suffix,
@@ -513,6 +515,7 @@ class Fitter(object):
                  fracking=True,
                  gibbs=False,
                  slice_sampler_steps=-1,
+                 live_points_per_dim=None,
                  pool=None,
                  output_path='',
                  suffix='',
@@ -562,7 +565,8 @@ class Fitter(object):
             self._sampler = Nester(self, model, iterations, burn, post_burn,
                                    num_walkers, convergence_criteria,
                                    convergence_type, gibbs, fracking,
-                                   frack_step)
+                                   frack_step,
+                                   live_points_per_dim=live_points_per_dim)
         elif self._method == 'ultranest' or self._method == 'ultranest-progressive':
             self._sampler = UltraNester(self, model, num_walkers=num_walkers,
                 slice_sampler_steps=slice_sampler_steps, progressive=self._method == 'ultranest-progressive')
