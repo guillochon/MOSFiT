@@ -136,7 +136,6 @@
     "csm":{
         "kind":"engine",
         "inputs":[
-            "csmconstraints",
             "transient",
             "n",
             "s",
@@ -239,20 +238,6 @@
         "requests":{
             "band_wave_ranges":"photometry"
         }
-    },
-    "csmconstraints":{
-        "kind":"constraint",
-        "inputs":[
-            "n",
-            "s",
-            "delta",
-            "r0",
-            "mejecta",
-            "mcsm",
-            "rho",
-            "homologous_expansion",
-            "kappa"
-        ]
     },
     "losextinction":{
         "kind":"sed",

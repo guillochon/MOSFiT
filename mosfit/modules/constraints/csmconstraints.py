@@ -21,6 +21,17 @@ class CSMConstraints(Constraint):
     same table the `CSM` engine uses, so the constraint is consistent with the
     engine for any 0 <= s <= 2 (previously s = 2 values were used for all
     s != 0).
+
+    Note: this module is currently not used by the `csm` or `csmni` models.
+    It was listed in both, but its score modifier never reached the
+    likelihood (the generic `constraint` module from `model.json`, which
+    returns 0, overwrote it), so it has never affected a fit. It was removed
+    from those models to make that explicit. To enforce it, add it back and
+    point the model's `likelihood` at it, e.g.
+    ``"likelihood": {"kind": "objective",
+    "inputs": ["diagonal", "csmconstraints"]}``. Note that in a large SN IIn
+    posterior sample most draws violate condition 2, and its diffusion time
+    differs from the one used by `diffusion_csm`.
     """
 
     def __init__(self, **kwargs):
