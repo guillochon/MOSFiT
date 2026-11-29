@@ -393,6 +393,13 @@ def get_parser(printer=None):
         help=prt.text('slice_sampler_steps'))
 
     parser.add_argument(
+        '--live-points-per-dim',
+        dest='live_points_per_dim',
+        type=int,
+        default=None,
+        help=prt.text('parser_live_points_per_dim'))
+
+    parser.add_argument(
         '--run-until-converged',
         '-R',
         dest='run_until_converged',

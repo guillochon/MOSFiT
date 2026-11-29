@@ -22,7 +22,7 @@ class Nester(Sampler):
         self, fitter, model=None, iterations=2000, burn=None, post_burn=None,
             num_walkers=None, convergence_criteria=None,
             convergence_type='psrf', gibbs=False, fracking=True,
-            frack_step=20, **kwargs):
+            frack_step=20, live_points_per_dim=None, **kwargs):
         """Initialize `Nester` class."""
         super(Nester, self).__init__(fitter, num_walkers=num_walkers, **kwargs)
 
@@ -35,6 +35,9 @@ class Nester(Sampler):
         self._gibbs = gibbs
         self._fracking = fracking
         self._frack_step = frack_step
+        if live_points_per_dim is not None and live_points_per_dim < 1:
+            raise ValueError('live_points_per_dim must be >= 1')
+        self._live_points_per_dim = live_points_per_dim or 20
 
         self._ntemps = 1
 
@@ -80,7 +83,7 @@ class Nester(Sampler):
         else:
             self._nwalkers = 2 * ndim
 
-        self._nlive = 20 * ndim
+        self._nlive = self._live_points_per_dim * ndim
 
         self._lnprob = None
         self._lnlike = None
