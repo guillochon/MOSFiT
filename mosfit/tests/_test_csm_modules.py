@@ -1,6 +1,12 @@
 """Regression tests for the CSM engine, diffusion and constraint modules."""
 import numpy as np
-import pytest
+
+try:
+    import pytest
+    _parametrize = pytest.mark.parametrize
+except ImportError:  # CI runs this file as a plain script without pytest
+    def _parametrize(*args, **kwargs):
+        return lambda f: f
 
 from mosfit.modules.constraints.csmconstraints import CSMConstraints
 from mosfit.modules.engines.csm import CSM
@@ -78,7 +84,7 @@ def test_diffusion_unchanged_where_old_scheme_did_not_overflow():
     np.testing.assert_allclose(lout[idx], old, rtol=1e-3)
 
 
-@pytest.mark.parametrize('s, Bfs, As', [
+@_parametrize('s, Bfs, As', [
     (0.0, [1.256, 1.181, 1.154, 1.140, 1.131, 1.121, 1.116],
      [2.4, 1.2, 0.71, 0.47, 0.33, 0.19, 0.12]),
     (2.0, [1.377, 1.299, 1.267, 1.250, 1.239, 1.226, 1.218],
@@ -115,3 +121,18 @@ def test_constraint_constants_vary_with_intermediate_s():
         # identical to what the engine uses
         assert np.isclose(a, e.A_func([9.0, s])[0])
         assert np.isclose(c._Bf_func([9.0, s])[0], e.Bf_func([9.0, s])[0])
+
+
+if __name__ == '__main__':
+    # CI (mosfit/tests/run_all.py) runs each _test_*.py as a script.
+    test_diffusion_finite_for_short_diffusion_time()
+    test_diffusion_unchanged_where_old_scheme_did_not_overflow()
+    for _s, _bfs, _as in [
+            (0.0, [1.256, 1.181, 1.154, 1.140, 1.131, 1.121, 1.116],
+             [2.4, 1.2, 0.71, 0.47, 0.33, 0.19, 0.12]),
+            (2.0, [1.377, 1.299, 1.267, 1.250, 1.239, 1.226, 1.218],
+             [0.62, 0.27, 0.15, 0.096, 0.067, 0.038, 0.025])]:
+        test_constraint_constants_match_chevalier_table(_s, _bfs, _as)
+    test_constraint_constants_vary_with_intermediate_s()
+    test_csm_table_is_smooth()
+    print('CSM module tests passed.')
