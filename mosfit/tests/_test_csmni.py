@@ -6,6 +6,12 @@ builds it. Draw realizations from its priors with both samplers and check that
 every realization yields finite model photometry. The prior includes explosion
 times up to 500 d before the data, where the old diffusion integral overflowed
 to nan and those realizations silently produced no photometry at all.
+
+The photosphere temperature floor is held at 5000 K. Its prior reaches down
+to 1 K, and a floor that low lets late-time photospheres cool to ~10-30 K,
+where the optical Planck function is ~exp(-1000): the flux is zero in double
+precision and those points are rightly dropped. About 1% of prior draws lose
+every point that way, which is physics, not the regression tested here.
 """
 from __future__ import print_function
 
@@ -30,6 +36,7 @@ if __name__ == '__main__':
             num_walkers=n_walkers,
             method=method,
             fracking=False,
+            user_fixed_parameters=['temperature', '5000'],
             write=False)
         assert entries, method
         entry = entries[0][0]
