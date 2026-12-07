@@ -59,6 +59,9 @@ class Nester(Sampler):
             # `draw_from_priors` already filled the output arrays.
             return
         self._pout = [self._results.samples]
+        # Full chain in (temps, walkers, steps, params) layout, as expected by
+        # the fitter when saving the chain (-c).
+        self._all_chain = np.asarray(self._results.samples)[None, None]
         self._lnprobout = [self._results.logl]
         self._weights = [np.exp(self._results.logwt - max(
             self._results.logwt))]
