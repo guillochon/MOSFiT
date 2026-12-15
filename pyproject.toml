@@ -67,7 +67,7 @@ docs = [
 Homepage = "https://github.com/guillochon/mosfit"
 Documentation = "https://mosfit.readthedocs.io/"
 Changelog = "https://github.com/guillochon/MOSFiT/blob/master/CHANGELOG.md"
-Download = "https://github.com/guillochon/mosfit/tarball/2.0.0"
+Download = "https://github.com/guillochon/mosfit/tarball/v2.1.1"
 conda-forge = "https://anaconda.org/conda-forge/mosfit"
 
 [project.scripts]
@@ -75,6 +75,16 @@ mosfit = "mosfit.main:main"
 
 [tool.hatch.version]
 path = "mosfit/__init__.py"
+
+[tool.hatch.build]
+# The bundled filter curves are gitignored (so SVO downloads never get
+# committed by accident) but tracked; hatch drops gitignored paths unless
+# they are listed as artifacts.
+artifacts = [
+    "mosfit/modules/observables/filters/*.area",
+    "mosfit/modules/observables/filters/*.dat",
+    "mosfit/modules/observables/filters/*.xml",
+]
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -95,6 +105,33 @@ packages = ["mosfit"]
 [dependency-groups]
 dev = [
     "coverage>=7.6",
+]
+
+# Minimal runtime set for the rest-frame SED path (`--lynx` /
+# `mosfit.lynx.LynxSource`). Fitting, plotting and the samplers are excluded:
+# nothing on that path imports `emcee`, `dynesty` or `numba`. Install it
+# alongside MOSFiT itself with dependencies suppressed, e.g.
+#
+#     uv pip install --no-deps -e .
+#     uv pip install --group lynx
+#
+# `h5py` is needed only to write `products/lynx_seds.h5` from the command
+# line; `LynxSource` returns arrays and does not touch it. `emcee` backs the
+# prior draws the command line makes, and is not needed by `LynxSource`.
+# `numba` is needed only by the `tde` model, whose viscous transform is
+# JIT-compiled.
+lynx = [
+    "astrocats>=0.5.0",
+    "astropy>=7.1",
+    "emcee>=3.0.2",
+    "extinction>=0.2.2",
+    "h5py>=3.8.0",
+    "inflect>=1.0.0",
+    "numexpr>=2.6.1",
+    "numpy>=2.3",
+    "schwimmbad>=0.4.2",
+    "scipy>=1.2",
+    "six>=1.0.0",
 ]
 
 [tool.coverage.run]

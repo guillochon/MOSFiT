@@ -78,11 +78,13 @@ class DiffusionCSM(Transform):
         int_tes = int_times[:, -1]
 
         int_lums = linterp(int_times)  # noqa: F841
-        int_args = int_lums * np.exp((int_times) / t0)
+        # Fold exp(-t/t0) into the integrand: exp((t' - t) / t0) <= 1, whereas
+        # exp(t' / t0) overflows to inf for t' / t0 > ~709 and inf * 0 -> nan.
+        int_args = int_lums * np.exp(
+            (int_times - int_tes.reshape(lu, 1)) / t0)
         int_args[np.isnan(int_args)] = 0.0
 
-        uniq_lums = np.trapezoid(int_args, int_times)
-        uniq_lums*= np.exp(-int_tes/t0)/t0
+        uniq_lums = np.trapezoid(int_args, int_times) / t0
         new_lums = uniq_lums[np.searchsorted(uniq_times,
                                              self._times_to_process)]
 

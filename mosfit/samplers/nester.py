@@ -22,7 +22,7 @@ class Nester(Sampler):
         self, fitter, model=None, iterations=2000, burn=None, post_burn=None,
             num_walkers=None, convergence_criteria=None,
             convergence_type='psrf', gibbs=False, fracking=True,
-            frack_step=20, **kwargs):
+            frack_step=20, live_points_per_dim=None, **kwargs):
         """Initialize `Nester` class."""
         super(Nester, self).__init__(fitter, num_walkers=num_walkers, **kwargs)
 
@@ -35,11 +35,17 @@ class Nester(Sampler):
         self._gibbs = gibbs
         self._fracking = fracking
         self._frack_step = frack_step
+        if live_points_per_dim is not None and live_points_per_dim < 1:
+            raise ValueError('live_points_per_dim must be >= 1')
+        self._live_points_per_dim = live_points_per_dim or 20
 
         self._ntemps = 1
 
     def append_output(self, modeldict):
         """Append output from the nester to the model description."""
+        if self._generative:
+            # No evidence and no iterations to report: nothing was sampled.
+            return
         modeldict[MODEL.SCORE] = {
             QUANTITY.VALUE: pretty_num(self._logz, sig=6),
             QUANTITY.E_VALUE: pretty_num(self._e_logz, sig=6),
@@ -49,7 +55,13 @@ class Nester(Sampler):
 
     def prepare_output(self):
         """Prepare nested samples for writing."""
+        if self._generative:
+            # `draw_from_priors` already filled the output arrays.
+            return
         self._pout = [self._results.samples]
+        # Full chain in (temps, walkers, steps, params) layout, as expected by
+        # the fitter when saving the chain (-c).
+        self._all_chain = np.asarray(self._results.samples)[None, None]
         self._lnprobout = [self._results.logl]
         self._weights = [np.exp(self._results.logwt - max(
             self._results.logwt))]
@@ -74,7 +86,7 @@ class Nester(Sampler):
         else:
             self._nwalkers = 2 * ndim
 
-        self._nlive = 20 * ndim
+        self._nlive = self._live_points_per_dim * ndim
 
         self._lnprob = None
         self._lnlike = None
@@ -86,6 +98,11 @@ class Nester(Sampler):
 
         max_iter = self._iterations if self._ct is None else np.inf
         if max_iter <= 0:
+            # Nothing to nest against: `-i 0` (typically with no event) asks
+            # for model realizations, not a posterior. Draw them from the
+            # priors, as the ensembler does, rather than leaving the sampler
+            # without results for `prepare_output` to read.
+            self.draw_from_priors(self._nwalkers)
             return
 
         s_exception = None
@@ -128,7 +145,13 @@ class Nester(Sampler):
                 ncall0 = ncall
                 loglstar = res.loglstar
                 self._logz = res.logz
-                logzvar = res.logzvar
+                # dynesty >= 3.2 dropped `logzvar` from IteratorResult; fall
+                # back to the Skilling estimate Var(ln Z) ~ H / nlive (used
+                # only for the progress display; the final error comes from
+                # `results.logzerr`).
+                logzvar = getattr(res, 'logzvar', None)
+                if logzvar is None:
+                    logzvar = max(float(res.h), 0.0) / self._nlive
                 nc = res.nc
                 eff = res.eff
                 delta_logz = res.delta_logz

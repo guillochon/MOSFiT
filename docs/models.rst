@@ -12,59 +12,87 @@ Models
 List of built-in models
 -----------------------
 
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| Model name   | Description                           | Reference(s)                                                                  |
-+==============+=======================================+===============================================================================+
-| ``default``  | Nickel-cobalt decay                   | 1994ApJS...92..527N                                                           |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``csm``      | Interacting CSM-SNe                   | 2013ApJ...773...76C, 2017ApJ...849...70V, 2020RNAAS...4...16J                 |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``csmni``    | CSM + NiCo decay                      | See ``default`` & ``csm``                                                     |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``exppow``   | Analytical engine                     |                                                                               |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``ia``       | NiCo decay + I-band (EXPERIMENTAL) [*]|                                                                               |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``ic``       | NiCo decay + radio (EXPERIMENTAL) [*] |                                                                               |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``magnetar`` | Magnetar engine w/ simple SED         | `2017ApJ...850...55N <http://adsabs.harvard.edu/abs/2017ApJ...850...55N>`_    |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``magni``    | Above + NiCo decay                    |                                                                               |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``rprocess`` | Kilonova                              | `2017ApJ...851L..21V <http://adsabs.harvard.edu/abs/2017ApJ...851L..21V>`_    |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``kilonova`` | Kilonova                              | `2017ApJ...851L..21V <http://adsabs.harvard.edu/abs/2017ApJ...851L..21V>`_    |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``bns``      | Kilonova + binary params + angle      | `2021MNRAS.505.3016N <https://ui.adsabs.harvard.edu/abs/2021MNRAS.505.3016N>`_|
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``bns_generative`` | bns model but NS radius rather than deformability  | `2021MNRAS.505.3016N <https://ui.adsabs.harvard.edu/abs/2021MNRAS.505.3016N>`_|
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``bns_magnetar`` | bns_generative with magnetar remnant | `2023arXiv230911340S <https://ui.adsabs.harvard.edu/abs/2023arXiv230911340S>`_|
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``nsbh``     | Kilonova from NS-BH binary parameters | `2023MNRAS.526.4585G <https://ui.adsabs.harvard.edu/abs/2023MNRAS.526.4585G>`_|
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``nsbh_generative`` | nsbh model but masses and radii rather than deformability | `2023MNRAS.526.4585G <https://ui.adsabs.harvard.edu/abs/2023MNRAS.526.4585G>`_|
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``slsn``     | Magnetar + modified SED + constraints | `2017ApJ...850...55N <http://adsabs.harvard.edu/abs/2017ApJ...850...55N>`_    |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``slsnni``   | Magnetar + NiCo decay                 | See ``slsn`` & ``default``                                                   |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``shockni``  | Shock cooling + NiCo decay            | Moore et al., in preparation                                                |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``fallback`` | Fallback accretion engine             |                                                                               |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``sesn_sedona`` | SESN with SEDONA SED emulator      | `Yadavalli et al. 2026 <https://iopscience.iop.org/article/10.3847/1538-4357/ae32f8/meta>`_ |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``tde``      | Tidal disruption events               | `2018arXiv180108221M <http://adsabs.harvard.edu/abs/2018arXiv180108221M>`_    |
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
-| ``tde_shock``| TDE shock + GR15 viscous delay        | `2016ApJ...830..125J <https://ui.adsabs.harvard.edu/abs/2016ApJ...830..125J>`_|
-+--------------+---------------------------------------+-------------------------------------------------------------------------------+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 40 40
+
+   * - Model name
+     - Description
+     - Reference(s)
+   * - ``default``
+     - Nickel-cobalt decay
+     - 1994ApJS...92..527N
+   * - ``csm``
+     - Interacting CSM-SNe
+     - 2013ApJ...773...76C, 2017ApJ...849...70V, 2020RNAAS...4...16J
+   * - ``csmni``
+     - CSM + NiCo decay
+     - See ``default`` & ``csm``
+   * - ``exppow``
+     - Analytical engine
+     -
+   * - ``ia``
+     - NiCo decay + I-band (EXPERIMENTAL) [*]
+     -
+   * - ``ic``
+     - NiCo decay + radio (EXPERIMENTAL) [*]
+     -
+   * - ``magnetar``
+     - Magnetar engine w/ simple SED
+     - `2017ApJ...850...55N <http://adsabs.harvard.edu/abs/2017ApJ...850...55N>`_
+   * - ``magni``
+     - Above + NiCo decay
+     -
+   * - ``rprocess``
+     - Kilonova
+     - `2017ApJ...851L..21V <http://adsabs.harvard.edu/abs/2017ApJ...851L..21V>`_
+   * - ``kilonova``
+     - Kilonova
+     - `2017ApJ...851L..21V <http://adsabs.harvard.edu/abs/2017ApJ...851L..21V>`_
+   * - ``bns``
+     - Kilonova + binary params + angle
+     - `2021MNRAS.505.3016N <https://ui.adsabs.harvard.edu/abs/2021MNRAS.505.3016N>`_
+   * - ``bns_generative``
+     - bns model but NS radius rather than deformability
+     - `2021MNRAS.505.3016N <https://ui.adsabs.harvard.edu/abs/2021MNRAS.505.3016N>`_
+   * - ``bns_magnetar``
+     - bns_generative with magnetar remnant
+     - `2023arXiv230911340S <https://ui.adsabs.harvard.edu/abs/2023arXiv230911340S>`_
+   * - ``nsbh``
+     - Kilonova from NS-BH binary parameters
+     - `2023MNRAS.526.4585G <https://ui.adsabs.harvard.edu/abs/2023MNRAS.526.4585G>`_
+   * - ``nsbh_generative``
+     - nsbh model but masses and radii rather than deformability
+     - `2023MNRAS.526.4585G <https://ui.adsabs.harvard.edu/abs/2023MNRAS.526.4585G>`_
+   * - ``slsn``
+     - Magnetar + modified SED + constraints
+     - `2017ApJ...850...55N <http://adsabs.harvard.edu/abs/2017ApJ...850...55N>`_
+   * - ``slsnni``
+     - Magnetar + NiCo decay
+     - See ``slsn`` & ``default``
+   * - ``shockni``
+     - Shock cooling + NiCo decay
+     - Moore et al., in preparation
+   * - ``fallback``
+     - Fallback accretion engine
+     -
+   * - ``sesn_sedona``
+     - SESN with SEDONA SED emulator
+     - `Yadavalli et al. 2026 <https://iopscience.iop.org/article/10.3847/1538-4357/ae32f8/meta>`_
+   * - ``tde``
+     - Tidal disruption events
+     - `2018arXiv180108221M <http://adsabs.harvard.edu/abs/2018arXiv180108221M>`_
+   * - ``tde_shock``
+     - TDE shock + GR15 viscous delay
+     - `2016ApJ...830..125J <https://ui.adsabs.harvard.edu/abs/2016ApJ...830..125J>`_
 
 .. [*] In development.
 
 ``tde_shock`` accretion uses ``L = L_Edd ṁ/(1+ṁ)^{p}`` with fixed ``eddslope`` ``p = 1`` (harmonic cap) by default; ``p > 1`` declines at super-Eddington feeding rates. The collision radius is ``r_p`` by default (``rcollmode`` 0); modes 1 and 2 use the free-stream self-intersection, optionally limited by a pre-existing disk.
 
 ``sesn_sedona`` needs the optional ``sedona`` extra (PyTorch): ``uv sync --extra sedona`` or ``pip install 'mosfit[sedona]'``. Other models do not import ``torch``. A local TDE catalog fixture for tests and examples is ``mosfit/tests/PS1-10jh.json`` (Open TDE Catalog JSON; no network fetch).
+
+Every other model in the table has a small simulated event under ``mosfit/tests/events`` (``sim_<model>.json``), which the test suite fits to keep each transient type covered. Those fixtures are light curves the models generated themselves, not observations, and are regenerated with ``python mosfit/tests/make_event_fixtures.py``. ``sim_default`` is also mirrored as ``sim_default.csv`` to exercise the ASCII converter.
 
 .. _altering:
 
