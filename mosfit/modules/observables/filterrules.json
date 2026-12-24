@@ -2122,9 +2122,7 @@
 		"filters": {
 			"I": {
 				"SVO": "Keck/LRIS.I"
-			}
-		},
-		"filters": {
+			},
 			"Rs": {
 				"SVO": "Keck/LRIS.Rs"
 			}
