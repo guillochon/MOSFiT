@@ -2042,6 +2042,10 @@
 			"Rubin",
 			"LSST"
 		],
+		"systems": [
+			"",
+			"AB"
+		],
 		"filters": {
 			"u": {
 				"SVO": "LSST/LSST.u",
