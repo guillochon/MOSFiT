@@ -2525,5 +2525,45 @@
 				"offset": 0
 			}
 		}
+	},
+	{
+		"telescopes": [
+			"",
+			"WINTER"
+		],
+		"instruments": [
+			"",
+			"WINTER"
+		],
+		"systems": [
+			"",
+			"AB"
+		],
+		"filters": {
+			"Y": {
+				"path": "WINTER_Y.dat",
+				"source": {
+					"bibcode": "2020SPIE11447E..9KL",
+					"doi": "10.1117/12.2561210"
+				},
+				"offset": 0
+			},
+			"J": {
+				"path": "WINTER_J.dat",
+				"source": {
+					"bibcode": "2020SPIE11447E..9KL",
+					"doi": "10.1117/12.2561210"
+				},
+				"offset": 0
+			},
+			"Hs": {
+				"path": "WINTER_Hs.dat",
+				"source": {
+					"bibcode": "2020SPIE11447E..9KL",
+					"doi": "10.1117/12.2561210"
+				},
+				"offset": 0
+			}
+		}
 	}
 ]
