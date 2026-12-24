@@ -1368,12 +1368,24 @@
 				"SVO": "HST/ACS_WFC.F850LP",
 				"offset": 0
 			},
+			"F115LP": {
+				"SVO": "HST/ACS_SBC.F115LP",
+				"offset": 0
+			},
 			"F125LP": {
 				"SVO": "HST/ACS_SBC.F125LP",
 				"offset": 0
 			},
+			"F140LP": {
+				"SVO": "HST/ACS_SBC.F140LP",
+				"offset": 0
+			},
 			"F150LP": {
 				"SVO": "HST/ACS_SBC.F150LP",
+				"offset": 0
+			},
+			"F165LP": {
+				"SVO": "HST/ACS_SBC.F165LP",
 				"offset": 0
 			}
 		}
