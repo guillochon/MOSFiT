@@ -2120,11 +2120,23 @@
 			""
 		],
 		"filters": {
-			"I": {
-				"SVO": "Keck/LRIS.I"
+			"B": {
+				"SVO": "Keck/LRIS.B"
+			},
+			"g": {
+				"SVO": "Keck/LRIS.g"
+			},
+			"V": {
+				"SVO": "Keck/LRIS.V"
+			},
+			"R": {
+				"SVO": "Keck/LRIS.R"
 			},
 			"Rs": {
 				"SVO": "Keck/LRIS.Rs"
+			},
+			"I": {
+				"SVO": "Keck/LRIS.I"
 			}
 		}
 	},
