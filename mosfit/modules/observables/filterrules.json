@@ -2513,10 +2513,6 @@
 			"H158": {
 				"SVO": "WFIRST/WFI.H158",
 				"offset": 0
-			},
-			"F184": {
-				"SVO": "WFIRST/WFI.F184",
-				"offset": 0
 			}
 		}
 	}
