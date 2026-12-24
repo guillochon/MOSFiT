@@ -330,7 +330,7 @@ class Photometry(Module):
                     self._unique_bands[i]['origin'] = 'generated'
                 elif 'path' in band:
                     self._unique_bands[i]['origin'] = band['path']
-                    path = band['path']
+                    path = self._find_filter_file(band['path']) or band['path']
                 else:
                     raise RuntimeError(prt.text('bad_filter_rule'))
 
