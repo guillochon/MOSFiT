@@ -2078,7 +2078,8 @@
 		],
 		"systems": [
 			"AB",
-			""
+			"",
+			"Vega"
 		],
 		"filters": {
 			"B": {
