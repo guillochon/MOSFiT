@@ -1774,26 +1774,6 @@
 	{
 		"telescopes": [
 			"",
-			"Keck"
-		],
-		"instruments": [
-			"",
-			"LRIS"
-		],
-		"systems": [
-			"",
-			"AB"
-		],
-		"filters": {
-			"g": {
-				"SVO": "Keck/LRIS.g",
-				"offset": 0
-			}
-		}
-	},
-	{
-		"telescopes": [
-			"",
 			"Kepler"
 		],
 		"instruments": [
@@ -1808,25 +1788,6 @@
 			"K": {
 				"SVO": "Kepler/Kepler.K",
 				"offset": 0
-			}
-		}
-	},
-	{
-		"telescopes": [
-			"",
-			"Keck"
-		],
-		"instruments": [
-			"",
-			"LRIS"
-		],
-		"systems": [
-			"AB",
-			""
-		],
-		"filters": {
-			"I": {
-				"SVO": "Keck/LRIS.I"
 			}
 		}
 	},
