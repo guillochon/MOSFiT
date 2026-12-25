@@ -1368,12 +1368,24 @@
 				"SVO": "HST/ACS_WFC.F850LP",
 				"offset": 0
 			},
+			"F115LP": {
+				"SVO": "HST/ACS_SBC.F115LP",
+				"offset": 0
+			},
 			"F125LP": {
 				"SVO": "HST/ACS_SBC.F125LP",
 				"offset": 0
 			},
+			"F140LP": {
+				"SVO": "HST/ACS_SBC.F140LP",
+				"offset": 0
+			},
 			"F150LP": {
 				"SVO": "HST/ACS_SBC.F150LP",
+				"offset": 0
+			},
+			"F165LP": {
+				"SVO": "HST/ACS_SBC.F165LP",
 				"offset": 0
 			}
 		}
@@ -1762,26 +1774,6 @@
 	{
 		"telescopes": [
 			"",
-			"Keck"
-		],
-		"instruments": [
-			"",
-			"LRIS"
-		],
-		"systems": [
-			"",
-			"AB"
-		],
-		"filters": {
-			"g": {
-				"SVO": "Keck/LRIS.g",
-				"offset": 0
-			}
-		}
-	},
-	{
-		"telescopes": [
-			"",
 			"Kepler"
 		],
 		"instruments": [
@@ -1796,25 +1788,6 @@
 			"K": {
 				"SVO": "Kepler/Kepler.K",
 				"offset": 0
-			}
-		}
-	},
-	{
-		"telescopes": [
-			"",
-			"Keck"
-		],
-		"instruments": [
-			"",
-			"LRIS"
-		],
-		"systems": [
-			"AB",
-			""
-		],
-		"filters": {
-			"I": {
-				"SVO": "Keck/LRIS.I"
 			}
 		}
 	},
@@ -2030,29 +2003,33 @@
 			"Rubin",
 			"LSST"
 		],
+		"systems": [
+			"",
+			"AB"
+		],
 		"filters": {
 			"u": {
-				"SVO": "LSST/LSST.u",
+				"SVO": "LSST/LSSTv19.u",
 				"offset": 0
 			},
 			"g": {
-				"SVO": "LSST/LSST.g",
+				"SVO": "LSST/LSSTv19.g",
 				"offset": 0
 			},
 			"r": {
-				"SVO": "LSST/LSST.r",
+				"SVO": "LSST/LSSTv19.r",
 				"offset": 0
 			},
 			"i": {
-				"SVO": "LSST/LSST.i",
+				"SVO": "LSST/LSSTv19.i",
 				"offset": 0
 			},
 			"z": {
-				"SVO": "LSST/LSST.z",
+				"SVO": "LSST/LSSTv19.z",
 				"offset": 0
 			},
 			"y": {
-				"SVO": "LSST/LSST.y",
+				"SVO": "LSST/LSSTv19.y",
 				"offset": 0
 			}
 		}
@@ -2101,16 +2078,62 @@
 		],
 		"systems": [
 			"AB",
-			""
+			"",
+			"Vega"
 		],
 		"filters": {
+			"B": {
+				"SVO": "Keck/LRIS.B"
+			},
+			"V": {
+				"SVO": "Keck/LRIS.V"
+			},
+			"R": {
+				"SVO": "Keck/LRIS.R"
+			},
+			"Rs": {
+				"SVO": "Keck/LRIS.Rs"
+			},
 			"I": {
 				"SVO": "Keck/LRIS.I"
 			}
-		},
+		}
+	},
+	{
+		"telescopes": [
+			"",
+			"Keck"
+		],
+		"instruments": [
+			"",
+			"LRIS"
+		],
+		"systems": [
+			"",
+			"AB"
+		],
 		"filters": {
-			"Rs": {
-				"SVO": "Keck/LRIS.Rs"
+			"g": {
+				"SVO": "Keck/LRIS.g",
+				"offset": 0
+			}
+		}
+	},
+	{
+		"telescopes": [
+			"",
+			"Keck"
+		],
+		"instruments": [
+			"",
+			"LRIS"
+		],
+		"systems": [
+			"Vega"
+		],
+		"filters": {
+			"g": {
+				"SVO": "Keck/LRIS.g"
 			}
 		}
 	},
@@ -2497,10 +2520,85 @@
 			"H158": {
 				"SVO": "WFIRST/WFI.H158",
 				"offset": 0
-			},
-			"F184": {
-				"SVO": "WFIRST/WFI.F184",
+			}
+		}
+	},
+	{
+		"telescopes": [
+			"",
+			"WINTER"
+		],
+		"instruments": [
+			"",
+			"WINTER"
+		],
+		"systems": [
+			"",
+			"AB"
+		],
+		"filters": {
+			"Y": {
+				"path": "WINTER_Y.dat",
+				"source": {
+					"bibcode": "2020SPIE11447E..9KL",
+					"doi": "10.1117/12.2561210"
+				},
 				"offset": 0
+			},
+			"J": {
+				"path": "WINTER_J.dat",
+				"source": {
+					"bibcode": "2020SPIE11447E..9KL",
+					"doi": "10.1117/12.2561210"
+				},
+				"offset": 0
+			},
+			"Hs": {
+				"path": "WINTER_Hs.dat",
+				"source": {
+					"bibcode": "2020SPIE11447E..9KL",
+					"doi": "10.1117/12.2561210"
+				},
+				"offset": 0
+			}
+		}
+	},
+	{
+		"telescopes": [
+			"",
+			"WINTER"
+		],
+		"instruments": [
+			"",
+			"WINTER"
+		],
+		"systems": [
+			"Vega"
+		],
+		"filters": {
+			"Y": {
+				"path": "WINTER_Y.dat",
+				"source": {
+					"bibcode": "2020SPIE11447E..9KL",
+					"doi": "10.1117/12.2561210"
+				},
+				"offset": 0.605
+			},
+			"J": {
+				"path": "WINTER_J.dat",
+				"source": {
+					"bibcode": "2020SPIE11447E..9KL",
+					"doi": "10.1117/12.2561210"
+				},
+				"offset": 0.93
+			},
+			"Hs": {
+				"path": "WINTER_Hs.dat",
+				"source": {
+					"bibcode": "2020SPIE11447E..9KL",
+					"doi": "10.1117/12.2561210"
+				},
+				"offset": 1.325
 			}
 		}
 	}
