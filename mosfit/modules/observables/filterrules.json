@@ -2085,9 +2085,6 @@
 			"B": {
 				"SVO": "Keck/LRIS.B"
 			},
-			"g": {
-				"SVO": "Keck/LRIS.g"
-			},
 			"V": {
 				"SVO": "Keck/LRIS.V"
 			},
@@ -2099,6 +2096,44 @@
 			},
 			"I": {
 				"SVO": "Keck/LRIS.I"
+			}
+		}
+	},
+	{
+		"telescopes": [
+			"",
+			"Keck"
+		],
+		"instruments": [
+			"",
+			"LRIS"
+		],
+		"systems": [
+			"",
+			"AB"
+		],
+		"filters": {
+			"g": {
+				"SVO": "Keck/LRIS.g",
+				"offset": 0
+			}
+		}
+	},
+	{
+		"telescopes": [
+			"",
+			"Keck"
+		],
+		"instruments": [
+			"",
+			"LRIS"
+		],
+		"systems": [
+			"Vega"
+		],
+		"filters": {
+			"g": {
+				"SVO": "Keck/LRIS.g"
 			}
 		}
 	},
