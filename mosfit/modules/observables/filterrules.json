@@ -2009,27 +2009,27 @@
 		],
 		"filters": {
 			"u": {
-				"SVO": "LSST/LSST.u",
+				"SVO": "LSST/LSSTv19.u",
 				"offset": 0
 			},
 			"g": {
-				"SVO": "LSST/LSST.g",
+				"SVO": "LSST/LSSTv19.g",
 				"offset": 0
 			},
 			"r": {
-				"SVO": "LSST/LSST.r",
+				"SVO": "LSST/LSSTv19.r",
 				"offset": 0
 			},
 			"i": {
-				"SVO": "LSST/LSST.i",
+				"SVO": "LSST/LSSTv19.i",
 				"offset": 0
 			},
 			"z": {
-				"SVO": "LSST/LSST.z",
+				"SVO": "LSST/LSSTv19.z",
 				"offset": 0
 			},
 			"y": {
-				"SVO": "LSST/LSST.y",
+				"SVO": "LSST/LSSTv19.y",
 				"offset": 0
 			}
 		}
