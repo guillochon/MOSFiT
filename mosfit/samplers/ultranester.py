@@ -14,14 +14,14 @@ class UltraNester(Sampler):
     _REPLACE_AGE = 20
 
     def __init__(
-        self, fitter, model=None, sampler_kwargs={}, run_kwargs={'frac_remain':0.5},
+        self, fitter, model=None, sampler_kwargs=None, run_kwargs=None,
             num_walkers=None, progressive=False, slice_sampler_steps=-1, **kwargs):
         """Initialize `UltraNester` class."""
         super(UltraNester, self).__init__(fitter, num_walkers=num_walkers, **kwargs)
 
         self._model = model
-        self._sampler_kwargs = sampler_kwargs
-        self._run_kwargs = run_kwargs
+        self._sampler_kwargs = dict(sampler_kwargs or {})
+        self._run_kwargs = dict(run_kwargs or {'frac_remain': 0.5})
         self._slice_sampler_steps = slice_sampler_steps
         self._progressive = progressive
         if num_walkers is not None:

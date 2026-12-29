@@ -27,6 +27,9 @@ and this project follows [Semantic Versioning](https://semver.org/).
   points; the final reported `logz` now also reflects the last batch.
 - Loading weighted walkers via `-w` without replacement ignored the weights
   and took the lowest-weight samples from nested-sampling files.
+- UltraNest output wrote light curves from the lowest-weight samples rather
+  than resampling by posterior weight, and `UltraNester` leaked mutable
+  default `sampler_kwargs`/`run_kwargs` across instances.
 
 ## [2.1.1] - 2026-10-28
 
