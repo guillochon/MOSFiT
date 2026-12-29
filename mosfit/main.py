@@ -720,8 +720,11 @@ def main():
             args.convergence_type = 'dlogz'
 
     if args.method in ('dynesty', 'ultranest'):
-        args.convergence_criteria = (0.02 if args.run_until_converged is True
-                                     else args.run_until_converged)
+        # `run_until_converged` is `False` without `-R` and `True` for a bare
+        # `-R`; both mean the default evidence threshold.
+        args.convergence_criteria = (
+            0.02 if isinstance(args.run_until_converged, bool)
+            else args.run_until_converged)
 
     if is_master():
         # Get hash of ourselves

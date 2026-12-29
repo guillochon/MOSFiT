@@ -973,11 +973,19 @@ class Model(object):
                 low=0.0, high=1.0, size=self._num_free_parameters)
             draw = self.draw_from_icdf(draw)
             if walkers_pool:
-                if not replace:
+                have_weights = weights is not None and len(
+                    weights) and None not in weights
+                if not replace and not have_weights:
                     chosen_one = 0
                 else:
-                    chosen_one = np.random.choice(range(len(walkers_pool)),
-                                                  p=weights)
+                    # Nested sampling runs are stored in order of increasing
+                    # weight, so the weights matter without replacement too.
+                    probs = None
+                    if have_weights:
+                        probs = np.array(weights, dtype=float)
+                        probs /= np.sum(probs)
+                    chosen_one = np.random.choice(
+                        len(walkers_pool), p=probs)
                 for e, elem in enumerate(walkers_pool[chosen_one]):
                     if elem is not None:
                         draw[e] = elem
@@ -999,9 +1007,6 @@ class Model(object):
             del walkers_pool[chosen_one]
             if weights is not None:
                 del weights[chosen_one]
-                if weights and None not in weights:
-                    totw = np.sum(weights)
-                    weights = [x / totw for x in weights]
         return (p, score)
 
     def get_max_depth(self, tag, parent, max_depth):

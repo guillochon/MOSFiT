@@ -298,8 +298,8 @@ class Ensembler(Sampler):
                     # time).
                     if emim1 <= self._burn_in:
                         pmedian = [np.median(x) for x in self._lnprob]
-                        pmead = [np.mean([abs(y - pmedian) for y in x])
-                                 for x in self._lnprob]
+                        pmead = [np.mean(np.abs(np.asarray(x) - med))
+                                 for x, med in zip(self._lnprob, pmedian)]
                         redraw_count = 0
                         bad_redraws = 0
                         for ti, tprob in enumerate(self._lnprob):
@@ -317,13 +317,14 @@ class Ensembler(Sampler):
                                             self._ntemps)][
                                             np.random.randint(self._nwalkers)])
                                     # Reflect if out of bounds.
+                                    new_x = tar_x + dxx
                                     new_x = np.clip(np.where(
-                                        np.where(tar_x + dxx < 1.0,
-                                                 tar_x + dxx,
-                                                 tar_x - dxx) > 0.0,
-                                        tar_x + dxx, tar_x - dxx), 0.0, 1.0)
+                                        (new_x < 0.0) | (new_x > 1.0),
+                                        tar_x - dxx, new_x), 0.0, 1.0)
                                     new_like = ln_likelihood(new_x)
-                                    new_prob = new_like + ln_prior(new_x)
+                                    new_prob = (
+                                        sampler.betas[ti] * new_like +
+                                        ln_prior(new_x))
                                     if new_prob > wprob or np.isnan(wprob):
                                         self._p[ti][wi] = new_x
                                         self._lnlike[ti][wi] = new_like
@@ -488,10 +489,12 @@ class Ensembler(Sampler):
                     bhs = list(self._pool.map(frack, frack_args))
                     for bhi, bh in enumerate(bhs):
                         (wi, ti) = tuple(selijs[bhi])
-                        if -bh.fun > self._lnprob[wi][ti]:
+                        like = ln_likelihood(bh.x)
+                        new_lnprob = (
+                            sampler.betas[wi] * like + ln_prior(bh.x))
+                        if new_lnprob > self._lnprob[wi][ti]:
                             self._p[wi][ti] = bh.x
-                            like = ln_likelihood(bh.x)
-                            self._lnprob[wi][ti] = like + ln_prior(bh.x)
+                            self._lnprob[wi][ti] = new_lnprob
                             self._lnlike[wi][ti] = like
                     self._scores = [[-x.fun for x in bhs]]
                     prt.status(

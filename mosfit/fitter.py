@@ -641,7 +641,8 @@ class Fitter(object):
         extras = OrderedDict()
         samples_to_plot = self._sampler._nwalkers
 
-        if isinstance(self._sampler, Nester) and not self._sampler._generative:
+        if (isinstance(self._sampler, (Nester, UltraNester)) and
+                not self._sampler._generative):
             # Nested samples carry unequal weights, so pick which ones to
             # render by resampling against them. Prior draws are already
             # equally weighted and each one is a realization the user asked

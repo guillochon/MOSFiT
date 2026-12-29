@@ -20,6 +20,21 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `dynesty` without `-R` passed `False` as the evidence threshold, so runs
+  always hit `-i` and broke out of `sample_initial` before adding the live
+  points; the final reported `logz` now also reflects the last batch.
+- Loading weighted walkers via `-w` without replacement ignored the weights
+  and took the lowest-weight samples from nested-sampling files.
+- UltraNest output wrote light curves from the lowest-weight samples rather
+  than resampling by posterior weight, and `UltraNester` leaked mutable
+  default `sampler_kwargs`/`run_kwargs` across instances.
+- `Ensembler` burn-in redraw failed to reflect proposals exceeding `1.0`,
+  computed per-temperature MAD against all temperatures' medians, and omitted
+  the temperature `beta` weight when comparing fracking candidates and updating
+  `lnprob`.
+
 ## [2.1.1] - 2026-10-28
 
 Filter curves can be downloaded from the SVO Filter Profile Service again,
