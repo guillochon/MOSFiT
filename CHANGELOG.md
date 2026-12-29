@@ -32,7 +32,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
   default `sampler_kwargs`/`run_kwargs` across instances.
 - `Ensembler` burn-in redraw failed to reflect proposals exceeding `1.0`,
   computed per-temperature MAD against all temperatures' medians, and omitted
-  the temperature `beta` weight when updating `lnprob`.
+  the temperature `beta` weight when comparing fracking candidates and updating
+  `lnprob`.
 
 ## [2.1.1] - 2026-10-28
 

@@ -489,11 +489,12 @@ class Ensembler(Sampler):
                     bhs = list(self._pool.map(frack, frack_args))
                     for bhi, bh in enumerate(bhs):
                         (wi, ti) = tuple(selijs[bhi])
-                        if -bh.fun > self._lnprob[wi][ti]:
+                        like = ln_likelihood(bh.x)
+                        new_lnprob = (
+                            sampler.betas[wi] * like + ln_prior(bh.x))
+                        if new_lnprob > self._lnprob[wi][ti]:
                             self._p[wi][ti] = bh.x
-                            like = ln_likelihood(bh.x)
-                            self._lnprob[wi][ti] = (
-                                sampler.betas[wi] * like + ln_prior(bh.x))
+                            self._lnprob[wi][ti] = new_lnprob
                             self._lnlike[wi][ti] = like
                     self._scores = [[-x.fun for x in bhs]]
                     prt.status(

@@ -108,5 +108,63 @@ if __name__ == '__main__':
     out_p2, _, _ = run_case(p2, lnlike2, [1.0, 0.01], step=0.01)
     assert out_p2[0, 0, 0] != 0.1, 'outlier walker at ti=0 was not redrawn'
 
+    # 3. Fracking comparison must use the tempered lnprob for hot chains.
+    from types import SimpleNamespace
+    p3 = np.full((2, 6, 1), 0.25)
+    lnlike3 = np.full((2, 6), -100.0)
+    fitter3 = ft.Fitter(quiet=True, test=True)
+    fitter3._maximum_walltime = False
+    fitter3._draw_above_likelihood = False
+    fitter3._start_time = time.time()
+    fitter3._maximum_memory = np.inf
+    fitter3._debug = False
+    ft.model = OneParModel(fitter3)
+
+    class StubSamplerFrack(object):
+        def __init__(self, *args, **kwargs):
+            self.ntemps = 2
+            self.nwalkers = 6
+            self.betas = np.array([1.0, 0.2], dtype=float)
+            self.nprop = np.ones((2, 6), dtype=float)
+            self.nprop_accepted = np.ones((2, 6), dtype=float)
+            self.chain = np.zeros((2, 6, 1, 1))
+            self.lnprobability = np.zeros((2, 6, 1))
+            self.lnlikelihood = np.zeros((2, 6, 1))
+
+        def sample(self, p0, iterations=1, gibbs=True):
+            p = p3.copy()
+            lnlike = lnlike3.copy()
+            lnprob = self.betas[:, None] * lnlike
+            yield p, lnprob, lnlike
+
+        def reset(self):
+            pass
+
+    real_ms = ms.MOSSampler
+    real_lnl, real_lnp, real_frack = ft.ln_likelihood, ft.ln_prior, ft.frack
+    real_choice = np.random.choice
+    try:
+        ms.MOSSampler = StubSamplerFrack
+        # Fracking finds a much better point (ln_like = -50 vs -100), so for
+        # the hot chain (beta=0.2) tempered lnprob improves from -20 to -10,
+        # even though untempered -bh.fun = -50 < -20.
+        ft.ln_likelihood = lambda x: -50.0
+        ft.ln_prior = lambda x: 0.0
+        ft.frack = lambda arg: SimpleNamespace(
+            x=np.array([0.75]), fun=50.0)
+        # Pick index 6 -> (wi=1, ti=0), the hot chain.
+        np.random.choice = lambda a, size=None, replace=True, p=None: [6]
+        ens3 = Ensembler(fitter3, ft.model, 1, burn=1, num_walkers=6,
+                         num_temps=2, fracking=True, frack_step=1)
+        ens3.run([])
+        np.testing.assert_allclose(ens3._p[1, 0, 0], 0.75, atol=1e-12)
+        np.testing.assert_allclose(ens3._lnprob[1, 0], -10.0, atol=1e-12)
+        np.testing.assert_allclose(ens3._lnlike[1, 0], -50.0, atol=1e-12)
+    finally:
+        ms.MOSSampler = real_ms
+        ft.ln_likelihood, ft.ln_prior, ft.frack = (
+            real_lnl, real_lnp, real_frack)
+        np.random.choice = real_choice
+
     print('ok')
     sys.exit(0)
