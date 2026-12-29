@@ -30,6 +30,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
   both linear and log parameters), fix `Arbitrary` to use the user's PDF
   directly with proper log-density and CDF bounds, and allow `mu=0` (and
   `mu=1` with `log=True`) in `Gaussian`.
+- Setting `min_value == max_value` on a `Parameter` overwrote `_value` with
+  the model default (or `None`) instead of fixing it to the given bound.
 
 ## [2.1.1] - 2026-10-28
 
