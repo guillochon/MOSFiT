@@ -35,6 +35,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - `--extra-mjds` subtracted `min(times)` twice, `--extra-dates` and
   `--extra-jds` appended strings causing a `TypeError`, and `--extra-phases`
   without `maxdate` raised a `TypeError` instead of a `ValueError`.
+- `LynxSource` shifted phases when negative phases were requested and
+  returned sorted rows when input phases were unsorted.
 
 ## [2.1.1] - 2026-10-28
 
