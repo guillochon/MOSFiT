@@ -137,7 +137,10 @@ class Nester(Sampler):
             self._niter = sampler.it - 1
             inner_ready = False
             for li, res in enumerate(sampler.sample_initial(
-                dlogz=nested_dlogz_init, nlive=self._nlive
+                dlogz=nested_dlogz_init, nlive=self._nlive,
+                # Let dynesty stop by itself, so that it still adds the
+                # remaining live points to the samples and the evidence.
+                maxiter=int(max_iter) if np.isfinite(max_iter) else None
             )):
                 if not inner_ready:
                     _disable_saved_bounds()
@@ -159,9 +162,6 @@ class Nester(Sampler):
                 ncall += nc
                 self._niter += 1
                 max_iter -= 1
-
-                if max_iter < 0:
-                    break
 
                 if (self._fitter._maximum_walltime is not False and
                         self.time_running() >
@@ -262,6 +262,12 @@ class Nester(Sampler):
 
         if max_iter < 0:
             prt.message('max_iter')
+
+        # Report the evidence of the samples that are written out, including
+        # those from the last batch.
+        if getattr(self, '_results', None) is not None:
+            self._logz = self._results.logz[-1]
+            self._e_logz = self._results.logzerr[-1]
 
         if s_exception is not None:
             self._pool.close()
