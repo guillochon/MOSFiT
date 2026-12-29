@@ -19,15 +19,15 @@ class Gaussian(Parameter):
         super(Gaussian, self).__init__(**kwargs)
         self._mu = kwargs.get(self.key('mu'), None)
         self._sigma = kwargs.get(self.key('sigma'), None)
-        if self._log:
-            self._mu = np.log(self._mu)
-            self._sigma = np.log(10.0 ** self._sigma)
-
-        if not self._mu:
+        if self._mu is None:
             raise ValueError('Need to set a value for mu!')
 
         if not self._sigma:
             raise ValueError('Need to set a value for sigma!')
+
+        if self._log:
+            self._mu = np.log(self._mu)
+            self._sigma = np.log(10.0 ** self._sigma)
 
     def lnprior_pdf(self, x):
         """Evaluate natural log of probability density function."""
