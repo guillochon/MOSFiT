@@ -8,7 +8,7 @@ from mosfit.modules.parameters.parameter import Parameter
 
 
 class PowerLaw(Parameter):
-    """Standard power law, alpha must be > 1."""
+    """Standard power law, p(value) ~ value^alpha with alpha != -1."""
 
     def __init__(self, **kwargs):
         """Initialize module."""
@@ -27,9 +27,10 @@ class PowerLaw(Parameter):
 
     def lnprior_pdf(self, x):
         """Evaluate natural log of probability density function."""
-        value = self.value(x)
-        return np.log(((value - self._miv) / (self._mav - self._miv)) **
-                      self._alpha)
+        # Density of the coordinate `x`, which is linear in ln(value) if the
+        # parameter is logarithmic.
+        slope = self._alpha + 1.0 if self._log else self._alpha
+        return slope * np.log(self.value(x))
 
     def prior_icdf(self, u):
         """Evaluate inverse cumulative density function."""

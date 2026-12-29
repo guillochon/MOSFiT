@@ -26,6 +26,10 @@ and this project follows [Semantic Versioning](https://semver.org/).
   `np.where` branches in `mm83`, convert optical depth to magnitudes
   (`2.5 / ln(10)`), fix `_min_wavelength` units, and evaluate host
   Lyman-limit masks in the host rest frame.
+- Prior modules: fix `PowerLaw.lnprior_pdf` to match its `prior_icdf` (for
+  both linear and log parameters), fix `Arbitrary` to use the user's PDF
+  directly with proper log-density and CDF bounds, and allow `mu=0` (and
+  `mu=1` with `log=True`) in `Gaussian`.
 
 ## [2.1.1] - 2026-10-28
 
