@@ -20,6 +20,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `blackbody_cutoff` and `blackbody_supressed` took SED normalisation
+  indices from the sorted-array position instead of the original array when
+  photometry was not time-ordered (`slsn`, `slsnni`, `ia`).
+
 ## [2.1.1] - 2026-10-28
 
 Filter curves can be downloaded from the SVO Filter Profile Service again,

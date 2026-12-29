@@ -101,9 +101,7 @@ class BlackbodyCutoff(SED):
             else:
                 seds[li, 0] = sed[0]
 
-        uniq_times = np.unique(self._times)
-        tsort = np.argsort(self._times)
-        uniq_is = np.searchsorted(self._times, uniq_times, sorter=tsort)
+        uniq_times, uniq_is = np.unique(self._times, return_index=True)
         lu = len(uniq_times)
 
         norms = self._luminosities[
