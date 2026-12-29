@@ -25,6 +25,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - `dynesty` without `-R` passed `False` as the evidence threshold, so runs
   always hit `-i` and broke out of `sample_initial` before adding the live
   points; the final reported `logz` now also reflects the last batch.
+- Loading weighted walkers via `-w` without replacement ignored the weights
+  and took the lowest-weight samples from nested-sampling files.
 
 ## [2.1.1] - 2026-10-28
 
