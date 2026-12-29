@@ -37,6 +37,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
   without `maxdate` raised a `TypeError` instead of a `ValueError`.
 - `LynxSource` shifted phases when negative phases were requested and
   returned sorted rows when input phases were unsorted.
+- ANDICAM `R_YALO` in `filterrules.json` mapped to `CTIO/ANDICAM.B_YALO`
+  instead of `CTIO/ANDICAM.R_YALO`.
 
 ## [2.1.1] - 2026-10-28
 
