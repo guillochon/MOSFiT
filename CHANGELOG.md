@@ -34,6 +34,10 @@ and this project follows [Semantic Versioning](https://semver.org/).
   zero variance instead of clamping small cgs variances to `1e-30`, and fix
   X-ray count-rate masks, effective-area units, `1/ANG_CGS` factor, and
   wavelength ordering.
+- Flux-like observations (count rates, flux densities, luminosities): fix
+  inverted upper-limit direction, swapped asymmetric error bars, zero error
+  on violated flux-density upper limits, and magnitude-unit variance/default
+  errors applied directly as erg/s on bolometric luminosities.
 
 ## [2.1.1] - 2026-10-28
 
