@@ -119,6 +119,10 @@ class LynxSource(object):
         fixed = []
         for name, value in LYNX_FIXED_PARAMETERS.items():
             fixed += [name, value]
+        # Times are counted from the first epoch, which is before explosion if
+        # negative phases were asked for.
+        fixed[fixed.index('texplosion') + 1] = str(
+            -min(0.0, float(np.min(self._phases))))
         model.load_data(
             data, event_name=self._model_name, time_list=list(self._phases),
             user_fixed_parameters=fixed)
@@ -219,17 +223,14 @@ class LynxSource(object):
         seds = np.asarray(seds, dtype=float)
 
         # ``run_stack`` returns rows for the grid the model was built on, which
-        # can carry endpoints the caller did not ask for, so realign explicitly
-        # rather than assuming a one-to-one correspondence. Rows the model did
-        # not produce stay zero, matching how pre-explosion phases behave.
-        if phases.shape[0] != self._phases.shape[0]:
-            out = np.zeros(
-                (self._phases.shape[0], seds.shape[1]), dtype=float)
-            if phases.shape[0]:
-                idx = np.clip(
-                    np.searchsorted(phases, self._phases),
-                    0, phases.shape[0] - 1)
-                hit = np.isclose(phases[idx], self._phases)
-                out[hit] = seds[idx[hit]]
-            return out
-        return seds
+        # are in order of increasing phase and can carry endpoints the caller
+        # did not ask for, so realign explicitly rather than assuming a
+        # one-to-one correspondence. Rows the model did not produce stay zero,
+        # matching how pre-explosion phases behave.
+        out = np.zeros((self._phases.shape[0], seds.shape[1]), dtype=float)
+        if phases.shape[0]:
+            idx = np.argmin(np.abs(
+                self._phases[:, None] - phases[None, :]), axis=1)
+            hit = np.isclose(phases[idx], self._phases, atol=1.0e-6)
+            out[hit] = seds[idx[hit]]
+        return out
