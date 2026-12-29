@@ -57,15 +57,19 @@ class Kernel(Array):
                 self._band_v_vars[key.split('-')[-1]] = kwargs[key]
 
         if self._variance_bands:
+            # Rows without a filter (radio, bolometric) have negative indices
+            # and use the general variance.
             self._o_variance_bands = [
-                self._variance_bands[i] for i in self._all_band_indices
+                self._variance_bands[i] if i >= 0 else ''
+                for i in self._all_band_indices
             ]
 
             self._band_vs = np.array([
                 self._band_v_vars.get(i, self._variance) if isinstance(
                     i, string_types) else
-                (i[0] * self._band_v_vars.get(i[1][0], self._variance) +
-                 (1.0 - i[0]) * self._band_v_vars.get(i[1][0], self._variance))
+                ((1.0 - i[0]) * self._band_v_vars.get(
+                    i[1][0], self._variance) +
+                 i[0] * self._band_v_vars.get(i[1][1], self._variance))
                 for i in self._o_variance_bands
             ])
         else:

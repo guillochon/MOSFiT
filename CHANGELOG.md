@@ -38,6 +38,10 @@ and this project follows [Semantic Versioning](https://semver.org/).
   inverted upper-limit direction, swapped asymmetric error bars, zero error
   on violated flux-density upper limits, and magnitude-unit variance/default
   errors applied directly as erg/s on bolometric luminosities.
+- `--variance-for-each band` failed to interpolate between anchor bands (both
+  terms read the first anchor band and the weights were reversed), and radio/
+  bolometric rows with negative band indices read from the end of the band
+  table instead of using the general variance.
 
 ## [2.1.1] - 2026-10-28
 
