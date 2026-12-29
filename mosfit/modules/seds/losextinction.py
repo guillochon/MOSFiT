@@ -157,7 +157,13 @@ class LOSExtinction(SED):
         self._preprocessed = True
 
     def _regimes(self, waves):
-        """Masks of the wavelengths with dust and with X-ray extinction."""
+        """Masks of the wavelengths with dust and with X-ray extinction.
+
+        Photoelectric absorption is intentionally cut off above ``_max_xray``
+        (10 keV, i.e. below ``_min_wavelength``), so the ``E^-3`` extrapolation
+        above 10 keV in ``mm83`` is never reached from ``process`` /
+        ``preprocess``.
+        """
         return (waves >= self.LYMAN,
                 (waves >= self._min_wavelength) & (waves < self.LYMAN))
 
@@ -172,7 +178,9 @@ class LOSExtinction(SED):
         al = 1.0e-24 * (
             self._mm83[i, 1] + self._mm83[i, 2] * y +
             self._mm83[i, 3] * y ** 2) / y ** 3
-        # Extrapolate as E^-3 outside of the tabulated range.
+        # Extrapolate as E^-3 outside of the tabulated range (the >10 keV
+        # branch is only reached when `mm83` is called directly; `process`
+        # intentionally cuts off absorption above `_max_xray` = 10 keV).
         al = np.where(
             y < self._min_xray, self._almin * (self._min_xray / y) ** 3, al)
         al = np.where(
