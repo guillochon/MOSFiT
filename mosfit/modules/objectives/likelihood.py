@@ -137,7 +137,9 @@ class Likelihood(Module):
                     self._upper_limits = dense_ul[dense_vm]
 
         var = self._o_band_vs ** 2 + diag
-        var = np.maximum(var, Likelihood.MIN_COV_TERM)
+        # Only guard against division by zero: variances of flux densities in
+        # cgs units are legitimately far below any absolute floor.
+        var = np.where(var > 0.0, var, Likelihood.MIN_COV_TERM)
         value = -0.5 * np.sum(
             residuals ** 2 / var + np.log(2.0 * np.pi * var)
         )

@@ -28,6 +28,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Bolometric luminosity fits for multi-component models (`kilonova`, `bns`,
   `bns_generative`, `bns_magnetar`, `nsbh`, `nsbh_generative`, `shockni`)
   used only one component instead of summing all emitting components.
+- Radio flux densities and X-ray count rates: collect `"supports"` kinds
+  before loading data (and convert `alltimes` output frequencies to Hz), fix
+  the radio mask and missing `1/(1+z)` factor, guard `Likelihood` against
+  zero variance instead of clamping small cgs variances to `1e-30`, and fix
+  X-ray count-rate masks, effective-area units, `1/ANG_CGS` factor, and
+  wavelength ordering.
 
 ## [2.1.1] - 2026-10-28
 
