@@ -55,10 +55,12 @@ if __name__ == '__main__':
     fitter._maximum_walltime = False
     fitter._start_time = time.time()
     np.random.seed(1)
-    nester = Nester(fitter, FakeModel(), 300, convergence_criteria=0.02,
-                    live_points_per_dim=40)
+    nester = Nester(fitter, FakeModel(), 300, convergence_type=None,
+                    convergence_criteria=0.02, live_points_per_dim=40)
     nester.run([])
-    print('ln Z = %.2f +- %.2f' % (nester._logz, nester._e_logz))
+    print('ln Z = %.2f +- %.2f (niter=%d)' % (
+        nester._logz, nester._e_logz, nester._niter))
+    assert nester._niter <= 300 + ndim * 40 + 1
     assert abs(nester._logz) < 1.0
     assert nester._logz == nester._results.logz[-1]
     print('ok')
