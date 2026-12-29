@@ -661,7 +661,8 @@ def main():
             prt.message('no_dates_gen', warning=True)
         else:
             args.time_list += [
-                str(astrotime(x.replace('/', '-')).mjd) for x in args.date_list
+                float(astrotime(x.replace('/', '-')).mjd)
+                for x in args.date_list
             ]
             args.time_unit = 'mjd'
 
@@ -677,7 +678,8 @@ def main():
             prt.message('no_dates_gen', warning=True)
         else:
             args.time_list += [
-                str(astrotime(float(x), format='jd').mjd) for x in args.jd_list
+                float(astrotime(float(x), format='jd').mjd)
+                for x in args.jd_list
             ]
             args.time_unit = 'mjd'
 

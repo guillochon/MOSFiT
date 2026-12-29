@@ -32,6 +32,9 @@ and this project follows [Semantic Versioning](https://semver.org/).
   `mu=1` with `log=True`) in `Gaussian`.
 - Setting `min_value == max_value` on a `Parameter` overwrote `_value` with
   the model default (or `None`) instead of fixing it to the given bound.
+- `--extra-mjds` subtracted `min(times)` twice, `--extra-dates` and
+  `--extra-jds` appended strings causing a `TypeError`, and `--extra-phases`
+  without `maxdate` raised a `TypeError` instead of a `ValueError`.
 
 ## [2.1.1] - 2026-10-28
 
