@@ -335,13 +335,10 @@ def test_mm83():
     al = [1.0e-24 * (los._mm83[x, 1] + los._mm83[x, 2] * y[j] +
                      los._mm83[x, 3] * y[j] ** 2) / y[j] ** 3
           for j, x in enumerate(i)]
-    al = [al[j] if x < los._min_xray
-          else los._almin * (los._min_xray / x) ** 3
-          for j, x in enumerate(y)]
-    al = [al[j] if x > los._max_xray
-          else los._almax * (los._max_xray / x) ** 3
-          for j, x in enumerate(y)]
-    ref = nh * np.array(al)
+    al = [los._almin * (los._min_xray / x) ** 3 if x < los._min_xray
+          else los._almax * (los._max_xray / x) ** 3 if x > los._max_xray
+          else al[j] for j, x in enumerate(y)]
+    ref = 2.5 / np.log(10.0) * nh * np.array(al)
     np.testing.assert_allclose(vec, ref, rtol=1e-12)
     print('mm83 vectorized matches list-comprehension formula')
 

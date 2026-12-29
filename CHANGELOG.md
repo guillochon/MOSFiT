@@ -20,6 +20,13 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- X-ray/EUV line-of-sight absorption (`LOSExtinction`): fix swapped
+  `np.where` branches in `mm83`, convert optical depth to magnitudes
+  (`2.5 / ln(10)`), fix `_min_wavelength` units, and evaluate host
+  Lyman-limit masks in the host rest frame.
+
 ## [2.1.1] - 2026-10-28
 
 Filter curves can be downloaded from the SVO Filter Profile Service again,
