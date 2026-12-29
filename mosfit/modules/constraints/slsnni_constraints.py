@@ -75,10 +75,11 @@ class SLSNConstraints(Constraint):
                 self._Ek - ((self._Ep + self._Emax) - E_rad + self._neutrino_energy)) ** 2 / (
                     2 * self._neutrino_energy ** 2)
 
-        if self._Ek < E_rad or self._Ek < self._neutrino_energy:
-            self._score_modifier += -(
-                self._Ek - ((self._Ep + self._Emax) - E_rad + self._neutrino_energy)) ** 2 / (
-                    2 * self._neutrino_energy ** 2)
+        # Kinetic energy > radiative loss and > neutrino energy
+        Ek_min = max(E_rad, self._neutrino_energy)
+        if self._Ek < Ek_min:
+            self._score_modifier += -(Ek_min - self._Ek) ** 2 / (
+                2 * self._neutrino_energy ** 2)
 
         # Time from explosion at which optical depth in ejecta reaches tau=1
         t_nebular = np.sqrt(3 * self._kappa * self._mejecta / (

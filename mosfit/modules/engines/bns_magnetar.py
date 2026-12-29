@@ -105,7 +105,14 @@ class BNSMagnetar(Engine):
 
             # Magnetar input stops when extractable energy used up:
                 
-            E_rad = cumulative_trapezoid(luminosities, x = np.array(ts) * DAY_CGS, initial=0)
+            # (only over epochs after the merger, as ts is infinite before it)
+            ts_arr = np.array(ts)
+            post = np.isfinite(ts_arr)
+            E_rad = np.zeros(len(ts))
+            if np.any(post):
+                E_rad[post] = cumulative_trapezoid(
+                    np.array(luminosities)[post], x=ts_arr[post] * DAY_CGS,
+                    initial=0)
 
             luminosities = [0.0 if E_rad[i]>E_available else luminosities[i] for
                                 i in range(len(luminosities))]
@@ -134,14 +141,14 @@ class BNSMagnetar(Engine):
 
 
             # Timespan of rotational support:
-            supported = np.array(ts)[E_rad < E_available]
+            supported = ts_arr[post & (E_rad < E_available)]
 
             t_collapse = np.nan
 
             if len(supported) == 0:
                 t_collapse = 0.0
                 
-            elif len(supported) < len(ts):
+            elif len(supported) < np.count_nonzero(post):
                 t_collapse = max(supported)
                 
             else:

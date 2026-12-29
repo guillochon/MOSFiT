@@ -198,7 +198,7 @@ class Photometry(Module):
         self._band_index_cache = {}
         self._warned_mismatch = False
         self._zps = np.full(self._n_bands, 0.0)
-        self._trans_on_sample = None
+        self._trans_weights = None
         self._area_on_sample = None
         self._filter_sample_id = None
 
@@ -416,11 +416,38 @@ class Photometry(Module):
         if self._pool.is_master():
             prt.message('band_load_complete', inline=True)
         self._filter_sample_id = None
-        self._trans_on_sample = None
+        self._trans_weights = None
         self._area_on_sample = None
 
+    @staticmethod
+    def _quadrature_weights(sample, native, trans):
+        """Return ``w`` such that ``w.dot(sed)`` integrates ``trans * sed``.
+
+        ``sed`` is taken to be linear between the ``sample`` wavelengths and
+        ``trans`` linear between the ``native`` ones. Their product is then
+        quadratic on every interval of the merged grid, so that Simpson's rule
+        is exact and sharp filter edges between two samples are not lost.
+        """
+        low = max(sample[0], native[0])
+        high = min(sample[-1], native[-1])
+        if high <= low:
+            return np.zeros(len(sample))
+        grid = np.union1d(sample, native)
+        grid = grid[(grid >= low) & (grid <= high)]
+        mids = 0.5 * (grid[1:] + grid[:-1])
+        widths = np.diff(grid) / 6.0
+        trans_grid = np.interp(grid, native, trans)
+        trans_mids = np.interp(mids, native, trans)
+        weights = np.zeros(len(sample))
+        for j, unit in enumerate(np.eye(len(sample))):
+            vals = trans_grid * np.interp(grid, sample, unit)
+            weights[j] = np.sum(widths * (
+                vals[:-1] + vals[1:] +
+                4.0 * trans_mids * np.interp(mids, sample, unit)))
+        return weights
+
     def _ensure_filter_sample_cache(self, sample_wavelengths):
-        """Interpolate filter curves onto ``sample_wavelengths`` once.
+        """Prepare filter curves for use with ``sample_wavelengths`` once.
 
         Sample grids and native filter curves are fixed after setup; only the
         SED values change between likelihood / generative draws.
@@ -428,10 +455,10 @@ class Photometry(Module):
         sid = id(sample_wavelengths)
         n = len(sample_wavelengths)
         if (getattr(self, '_filter_sample_id', None) == sid and
-                getattr(self, '_trans_on_sample', None) is not None and
-                len(self._trans_on_sample) == n):
+                getattr(self, '_trans_weights', None) is not None and
+                len(self._trans_weights) == n):
             return
-        trans_on = [None] * n
+        trans_weights = [None] * n
         area_on = [None] * n
         for bi in range(n):
             wavs = np.asarray(sample_wavelengths[bi], dtype=float)
@@ -440,13 +467,13 @@ class Photometry(Module):
                 continue
             trans = self._transmissions[bi]
             if len(trans):
-                trans_on[bi] = np.interp(
+                trans_weights[bi] = self._quadrature_weights(
                     wavs, bw, np.asarray(trans, dtype=float))
             areas = self._band_areas[bi]
             if len(areas):
                 area_on[bi] = np.interp(
                     wavs, bw, np.asarray(areas, dtype=float))
-        self._trans_on_sample = trans_on
+        self._trans_weights = trans_weights
         self._area_on_sample = area_on
         self._filter_sample_id = sid
 
@@ -568,11 +595,10 @@ class Photometry(Module):
             if np.any(mag_rows):
                 idx = np.flatnonzero(mag_rows)
                 offsets[idx] = self._band_offsets[bi]
-                trans = self._trans_on_sample[bi]
                 sed_block = _sed_block(seds_in, idx)
-                yvals = trans * sed_block / zp1
-                eff_fluxes[idx] = np.trapezoid(
-                    yvals, wavs, axis=-1) / self._filter_integrals[bi]
+                eff_fluxes[idx] = np.dot(
+                    sed_block, self._trans_weights[bi]) / zp1 / (
+                        self._filter_integrals[bi])
 
             if np.any(cr_rows):
                 idx = np.flatnonzero(cr_rows)

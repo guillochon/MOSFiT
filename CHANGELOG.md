@@ -20,6 +20,33 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Several corrections below change model light curves and likelihoods, so fits
+made with earlier versions may not be reproduced exactly
+([#283](https://github.com/guillochon/MOSFiT/issues/283)).
+
+### Fixed
+
+- `bns`, `bns_generative`, `bns_magnetar`: the threshold mass for prompt
+  collapse (Bauswein et al. 2013) used M/R in Msun/km as the compactness,
+  without G/c^2, which put the threshold 0.6-0.9 Msun too high. Prompt collapse
+  is also recognized when the threshold is below 1.2 Mtov.
+- `bns*`, `nsbh*`: the projected area of the polar caps scaled with the sine of
+  the opening angle instead of its square, and was up to 1.4 (45 degrees) or 2
+  (30 degrees) times too large.
+- `slsn`, `slsnni`, `fallback`: the penalty for a kinetic energy below the
+  radiated or neutrino energy was measured from the upper energy limit, and so
+  jumped at the threshold. It now grows continuously from zero.
+- `bns_magnetar`: the magnetar never collapsed if any epoch, such as an upper
+  limit, preceded the merger.
+- `nsbh`, `nsbh_generative`: ejecta masses are no longer NaN or negative when
+  there is no disk or a very massive one, and `errMdyn` and `errMdisk` are now
+  applied. The factor of 1.68 on the dynamical ejecta mass is unchanged.
+- Synthetic magnitudes integrate the filter curves at their native resolution.
+  Interpolating them onto the 25-point SED grid shifted zero points by up to
+  0.034 mag (UVOT UVW2).
+- `diffusion`, `diffusion_aspherical`: luminosities were overestimated at times
+  beyond about 300 diffusion times (by 1.4% there, and a factor of 3 at 3000).
+
 ## [2.1.1] - 2026-10-28
 
 Filter curves can be downloaded from the SVO Filter Profile Service again,

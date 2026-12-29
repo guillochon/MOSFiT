@@ -85,14 +85,18 @@ class NSBHEjecta(Energetic):
         # Remnant mass outside of the event horizon
         Mrem = (max(a * (1 - 2 * Cns) / eta ** (1.0 / 3.0) - b * Risco * Cns / eta + c, 0)) ** d * Mb
 
-        # Dynamical ejecta mass
-        Mdyn = max((a1 / self._q ** n1 * (1.0 - 2. * Cns) / Cns - a2 / self._q ** n2 * Risco + a4) * Mb, 0) *1.68
+        # Dynamical ejecta mass. The factor of 1.68 is not part of the Kruger &
+        # Foucart fit, but it is needed to reproduce the fiducial masses in
+        # Table 1 of Gompertz et al. (2023). Its origin is being checked, see
+        # https://github.com/guillochon/MOSFiT/issues/283.
+        Mdyn = max((a1 / self._q ** n1 * (1.0 - 2. * Cns) / Cns - a2 / self._q ** n2 * Risco + a4) * Mb, 0) * 1.68
+        Mdyn *= self._errMdyn
         
         # Average dynamical ejecta velocity from Kawaguchi et al. (2016)
         Vdyn = (0.01533 / self._q + 0.1907) * ckm
 
-        # Disc mass
-        Mdisc = Mrem - Mdyn
+        # Disc mass (none if the dynamical ejecta exceed the remnant mass)
+        Mdisc = max(Mrem - Mdyn, 0.0) * self._errMdisk
         
         ##########
         # Fiducial values of post-merger disc radii collated in Fernandez et al. (2020).
@@ -130,7 +134,11 @@ class NSBHEjecta(Energetic):
         # Fernandez et al. (2020), Table 2.
 
         # Parameters here are the result of a first-order polynomial fit.
-        f_blue = 0.20199 * np.log10(Mdisc) + 1.12629
+        # The fit exceeds 1 for disc masses above 0.24 Msun, so limit it to [0, 1].
+        if Mdisc > 0.0:
+            f_blue = np.clip(0.20199 * np.log10(Mdisc) + 1.12629, 0.0, 1.0)
+        else:
+            f_blue = 0.0
         Mblue_wind = Mwind_thermal * f_blue
         Mpurple_wind = Mwind_thermal * (1. - f_blue)
 
