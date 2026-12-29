@@ -18,6 +18,7 @@ class Parameter(Module):
         self._fixed_by_user = False
         self._max_value = kwargs.get('max_value', None)
         self._min_value = kwargs.get('min_value', None)
+        self._value = kwargs.get('value', None)
         if (self._min_value is not None and self._max_value is not None and
                 self._min_value == self._max_value):
             self._printer.message('min_max_same', [self._name], warning=True)
@@ -28,7 +29,6 @@ class Parameter(Module):
         if self._min_value is None or self._max_value is None:
             self._fixed = True
             self._fixed_by_user = True
-        self._value = kwargs.get('value', None)
         self._log = kwargs.get('log', False)
         self._latex = kwargs.get('latex', self._name)
         self._derived_keys = listify(kwargs.get('derived_keys', [])) + [

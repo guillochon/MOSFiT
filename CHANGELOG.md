@@ -34,6 +34,31 @@ and this project follows [Semantic Versioning](https://semver.org/).
   computed per-temperature MAD against all temperatures' medians, and omitted
   the temperature `beta` weight when comparing fracking candidates and updating
   `lnprob`.
+- X-ray/EUV line-of-sight absorption (`LOSExtinction`): fix swapped
+  `np.where` branches in `mm83`, convert optical depth to magnitudes
+  (`2.5 / ln(10)`), fix `_min_wavelength` units, and evaluate host
+  Lyman-limit masks in the host rest frame. Note: host absorption can now
+  change UV fits below `z ~ 1` where a filter's blue edge crosses the
+  Lyman limit (`z ~ 0.47` for GALEX FUV; `z ~ 0.75` for Swift
+  UVW2/UVM2/UVW1).
+- Prior modules: fix `PowerLaw.lnprior_pdf` to match its `prior_icdf` (for
+  both linear and log parameters), fix `Arbitrary` to use the user's PDF
+  directly with proper log-density and CDF bounds, and allow `mu=0` (and
+  `mu=1` with `log=True`) in `Gaussian`. Note: `arbitrary` prior files
+  written for the old formula (`Y` as a log10 rate density) will now give
+  different results. Also fix the power-law prior sign in `docs/models.rst`
+  (`x^{+alpha}`).
+- Setting `min_value == max_value` (or omitting bounds) on `Parameter`,
+  `PowerLaw`, or `Arbitrary` now keeps the fixed value instead of
+  overwriting `_value` with the model default (or `None`) or failing in
+  prior initialization.
+- `--extra-mjds` subtracted `min(times)` twice, `--extra-dates` and
+  `--extra-jds` appended strings causing a `TypeError`, and `--extra-phases`
+  without `maxdate` raised a `TypeError` instead of a `ValueError`.
+- `LynxSource` shifted phases when negative phases were requested and
+  returned sorted rows when input phases were unsorted.
+- ANDICAM `R_YALO` in `filterrules.json` mapped to `CTIO/ANDICAM.B_YALO`
+  instead of `CTIO/ANDICAM.R_YALO`.
 
 ## [2.1.1] - 2026-10-28
 

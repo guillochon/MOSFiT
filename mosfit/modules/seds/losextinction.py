@@ -56,8 +56,9 @@ class LOSExtinction(SED):
              ])
         self._min_xray = 0.03
         self._max_xray = 10.0
-        self._min_wavelength = 1.0 * self.C_CGS / (
-            self._max_xray * self.KEV_CGS / self.H_CGS)
+        # Shortest wavelength covered by the table, in Angstroms.
+        self._min_wavelength = self.H_C_CGS / (
+            self._max_xray * self.KEV_CGS) / self.ANG_CGS
         self._almin = 1.0e-24 * (
             self._mm83[0, 1] + self._mm83[0, 2] * self._min_xray +
             self._mm83[0, 3] * self._min_xray ** 2) / self._min_xray ** 3
@@ -103,16 +104,16 @@ class LOSExtinction(SED):
             bi = int(bi)
             extinct_cache[bi] = np.zeros_like(
                 self._band_rest_wavelengths[bi])
-            ind = self._ext_indices[bi]
-            if len(ind) > 0:
+            # The host reddens in its own rest frame.
+            ind, x_ind = self._regimes(self._band_rest_wavelengths[bi])
+            if np.any(ind):
                 extinct_cache[bi][ind] = odonnell94(
                     self._band_rest_wavelengths[bi][ind],
                     av_host, self._rv_host)
-            ind = self._x_indices[bi]
-            if len(ind) > 0:
-                extinct_cache[bi][ind] = self.mm83(
+            if np.any(x_ind):
+                extinct_cache[bi][x_ind] = self.mm83(
                     self._nh_host,
-                    self._band_rest_wavelengths[bi][ind])
+                    self._band_rest_wavelengths[bi][x_ind])
             ext = np.asarray(self._mw_extinct[bi] + extinct_cache[bi],
                              dtype=float)
             idx = np.flatnonzero(band_indices == bi)
@@ -140,42 +141,48 @@ class LOSExtinction(SED):
         self._nh_mw = self._av_mw * 1.8e21
         # Pre-calculate LOS dust from MW for all bands
         self._mw_extinct = np.zeros_like(self._sample_wavelengths)
-        self._ext_indices = []
-        self._x_indices = []
         add_refs = set()
         for si, sw in enumerate(self._sample_wavelengths):
-            self._ext_indices.append(
-                self._sample_wavelengths[si] >= self.LYMAN)
-            self._x_indices.append(
-                (self._sample_wavelengths[si] >= self._min_wavelength) &
-                (self._sample_wavelengths[si] < self.LYMAN))
-            if len(self._ext_indices[si]) > 0:
-                self._mw_extinct[si][self._ext_indices[si]] = odonnell94(
-                    self._sample_wavelengths[si][self._ext_indices[si]],
-                    self._av_mw, self.MW_RV)
+            ind, x_ind = self._regimes(sw)
+            if len(ind) > 0:
+                self._mw_extinct[si][ind] = odonnell94(
+                    sw[ind], self._av_mw, self.MW_RV)
                 add_refs.add('1')
-            if len(self._x_indices[si]) > 0:
-                self._mw_extinct[si][self._x_indices[si]] = self.mm83(
-                    self._nh_mw,
-                    self._sample_wavelengths[si][self._x_indices[si]])
+            if len(x_ind) > 0:
+                self._mw_extinct[si][x_ind] = self.mm83(
+                    self._nh_mw, sw[x_ind])
                 add_refs.add('2')
         for ref in list(add_refs):
             self._REFERENCES.extend(self._ref_table[ref])
         self._preprocessed = True
 
+    def _regimes(self, waves):
+        """Masks of the wavelengths with dust and with X-ray extinction.
+
+        Photoelectric absorption is intentionally cut off above ``_max_xray``
+        (10 keV, i.e. below ``_min_wavelength``), so the ``E^-3`` extrapolation
+        above 10 keV in ``mm83`` is never reached from ``process`` /
+        ``preprocess``.
+        """
+        return (waves >= self.LYMAN,
+                (waves >= self._min_wavelength) & (waves < self.LYMAN))
+
     def mm83(self, nh, waves):
-        """X-ray extinction in the ISM from Morisson & McCammon 1983."""
+        """X-ray extinction in the ISM from Morisson & McCammon 1983.
+
+        Returned in magnitudes, like the dust extinction laws.
+        """
         waves = np.asarray(waves, dtype=float)
         y = self.H_C_CGS / (waves * self.ANG_CGS * self.KEV_CGS)
-        i = np.searchsorted(self._mm83[:, 0], y) - 1
+        i = np.clip(np.searchsorted(self._mm83[:, 0], y) - 1, 0, None)
         al = 1.0e-24 * (
             self._mm83[i, 1] + self._mm83[i, 2] * y +
             self._mm83[i, 3] * y ** 2) / y ** 3
-        # Same two-pass replacement as the original list comprehensions.
+        # Extrapolate as E^-3 outside of the tabulated range (the >10 keV
+        # branch is only reached when `mm83` is called directly; `process`
+        # intentionally cuts off absorption above `_max_xray` = 10 keV).
         al = np.where(
-            y < self._min_xray, al,
-            self._almin * (self._min_xray / y) ** 3)
+            y < self._min_xray, self._almin * (self._min_xray / y) ** 3, al)
         al = np.where(
-            y > self._max_xray, al,
-            self._almax * (self._max_xray / y) ** 3)
-        return nh * al
+            y > self._max_xray, self._almax * (self._max_xray / y) ** 3, al)
+        return 2.5 / np.log(10.0) * nh * al
