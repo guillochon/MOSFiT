@@ -23,6 +23,8 @@ class Arbitrary(Parameter):
         """Initialize module."""
         super(Arbitrary, self).__init__(**kwargs)
         self._filename = kwargs.get(self.key('filename'), None)
+        if self._min_value is None or self._max_value is None:
+            return
 
         table = pd.read_csv(self._filename, header=0).sort_values('X')
         self._px = table.X.to_numpy(dtype=float)
