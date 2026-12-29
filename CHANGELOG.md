@@ -42,6 +42,9 @@ and this project follows [Semantic Versioning](https://semver.org/).
   terms read the first anchor band and the weights were reversed), and radio/
   bolometric rows with negative band indices read from the end of the band
   table instead of using the general variance.
+- Output model errors for radio flux densities and X-ray count rates treated
+  `model_variances` (already in flux/count-rate units) as magnitudes and
+  applied `flux_density_unit('µJy')` a second time.
 
 ## [2.1.1] - 2026-10-28
 
