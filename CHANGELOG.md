@@ -25,6 +25,9 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - `blackbody_cutoff` and `blackbody_supressed` took SED normalisation
   indices from the sorted-array position instead of the original array when
   photometry was not time-ordered (`slsn`, `slsnni`, `ia`).
+- Bolometric luminosity fits for multi-component models (`kilonova`, `bns`,
+  `bns_generative`, `bns_magnetar`, `nsbh`, `nsbh_generative`, `shockni`)
+  used only one component instead of summing all emitting components.
 
 ## [2.1.1] - 2026-10-28
 
