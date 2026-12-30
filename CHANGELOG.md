@@ -44,7 +44,9 @@ and this project follows [Semantic Versioning](https://semver.org/).
   table instead of using the general variance.
 - Output model errors for radio flux densities and X-ray count rates treated
   `model_variances` (already in flux/count-rate units) as magnitudes and
-  applied `flux_density_unit('µJy')` a second time.
+  applied `flux_density_unit('µJy')` a second time. Output `e_luminosity`
+  errors also change from raw magnitude values to erg/s through the `Kernel`
+  scaling of bolometric variances above.
 
 ## [2.1.1] - 2026-10-28
 
