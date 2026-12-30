@@ -6,7 +6,10 @@ import numpy as np
 
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(__file__), '..', '..'))
+    import functools
     import time
+
+    import dynesty
 
     import mosfit.fitter as ft
     import mosfit.main as main
@@ -54,7 +57,11 @@ if __name__ == '__main__':
     fitter = ft.Fitter(quiet=True, test=True)
     fitter._maximum_walltime = False
     fitter._start_time = time.time()
-    np.random.seed(1)
+    # dynesty draws from its own generator, which `np.random.seed` does not
+    # reach. Unseeded, ln Z scatters by ~0.4 and misses the bound below in ~3%
+    # of runs.
+    dynesty.DynamicNestedSampler = functools.partial(
+        dynesty.DynamicNestedSampler, rstate=np.random.default_rng(1))
     nester = Nester(fitter, FakeModel(), 300, convergence_type=None,
                     convergence_criteria=0.02, live_points_per_dim=40)
     nester.run([])
