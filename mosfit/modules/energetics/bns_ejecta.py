@@ -210,7 +210,10 @@ class BNSEjecta(Energetic):
 
 
         # Bauswein 2013, cut-off for prompt collapse to BH
-        Mthr = (2.38-3.606*self._m_tov/self._radius_ns)*self._m_tov
+        # (written in terms of the dimensionless compactness G M / (R c^2))
+        C_tov = G_CGS * self._m_tov * M_SUN_CGS / (
+            self._radius_ns * KM_CGS * C_CGS**2)
+        Mthr = (2.38 - 3.606 * C_tov) * self._m_tov
 
         if self._m_total < Mthr:
             mejecta_blue /= self._alpha
@@ -246,21 +249,22 @@ class BNSEjecta(Energetic):
             # stable NS
             Ye = 0.38
             vdisk = vdisk_max
+        elif self._m_total >= Mthr:
+            # prompt collapse to BH, disk is red. Checked before the
+            # long-lived case because Mthr < 1.2 Mtov for compact stars.
+            Ye = 0.25
+            vdisk = vdisk_min
         elif self._m_total < 1.2*self._m_tov:
             # long-lived (>>100 ms) NS remnant Ye = 0.34-0.38,
             # smooth interpolation
             Yfit = np.polyfit([self._m_tov,1.2*self._m_tov],[0.38,0.34],deg=1)
             Ye = Yfit[0]*self._m_total + Yfit[1]
             vdisk = vfit[0]*self._m_total + vfit[1]
-        elif self._m_total < Mthr:
+        else:
             # short-lived (hypermassive) NS, Ye = 0.25-0.34, smooth interpolation
             Yfit = np.polyfit([1.2*self._m_tov,Mthr],[0.34,0.25],deg=1)
             Ye = Yfit[0]*self._m_total + Yfit[1]
             vdisk = vfit[0]*self._m_total + vfit[1]
-        else:
-            # prompt collapse to BH, disk is red
-            Ye = 0.25
-            vdisk = vdisk_min
 
         # Convert Ye to opacity using Tanaka et al 2019 for Ye >= 0.25:
         a_6 = 2112.0

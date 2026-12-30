@@ -29,16 +29,19 @@ class AsphericalWind(Energetic):
 
         # Dharba and Kasen 2020 scalings for conical opening in opaque sphere
 
+        # Sine of the opening angle. A cap's base is a circle of radius ct, so
+        # its projected area scales as ct**2.
         ct = (1-self._cos_theta_open_dyn**2)**0.5
+        ct2 = ct**2
 
         if self._cos_theta > ct:
-            Aproj_top = np.pi * ct * self._cos_theta
+            Aproj_top = np.pi * ct2 * self._cos_theta
         else:
             theta_p = np.arccos(self._cos_theta_open_dyn /
                                 (1 - self._cos_theta**2)**0.5)
             theta_d = np.arctan(np.sin(theta_p) / self._cos_theta_open_dyn *
                         (1 - self._cos_theta**2)**0.5 / np.abs(self._cos_theta))
-            Aproj_top = (theta_p - np.sin(theta_p)*np.cos(theta_p)) - (ct *
+            Aproj_top = (theta_p - np.sin(theta_p)*np.cos(theta_p)) - (ct2 *
                             self._cos_theta*(theta_d -
                             np.sin(theta_d)*np.cos(theta_d) - np.pi))
 
@@ -52,7 +55,7 @@ class AsphericalWind(Energetic):
             theta_d2 = np.arctan(np.sin(theta_p2) / self._cos_theta_open_dyn *
                         (1 - minus_cos_theta**2)**0.5 / np.abs(minus_cos_theta))
 
-            Aproj_bot1 = (theta_p2 - np.sin(theta_p2)*np.cos(theta_p2)) + (ct *
+            Aproj_bot1 = (theta_p2 - np.sin(theta_p2)*np.cos(theta_p2)) + (ct2 *
             minus_cos_theta*(theta_d2 - np.sin(theta_d2)*np.cos(theta_d2)))
             Aproj_bot = np.max([Aproj_bot1, 0])
 
@@ -64,14 +67,14 @@ class AsphericalWind(Energetic):
         cos_theta_ref = 0.5
 
         if cos_theta_ref > ct:
-            Aref_top = np.pi * ct * cos_theta_ref
+            Aref_top = np.pi * ct2 * cos_theta_ref
         else:
             theta_p_ref = np.arccos(self._cos_theta_open_dyn /
                                 (1 - cos_theta_ref**2)**0.5)
             theta_d_ref = np.arctan(np.sin(theta_p_ref) / self._cos_theta_open_dyn *
                         (1 - cos_theta_ref**2)**0.5 / np.abs(cos_theta_ref))
             Aref_top = (theta_p_ref - np.sin(theta_p_ref) *
-                        np.cos(theta_p_ref)) - (ct * cos_theta_ref *
+                        np.cos(theta_p_ref)) - (ct2 * cos_theta_ref *
                         (theta_d_ref - np.sin(theta_d_ref) *
                         np.cos(theta_d_ref) - np.pi))
 
@@ -87,7 +90,7 @@ class AsphericalWind(Energetic):
                         np.abs(minus_cos_theta_ref))
 
             Aref_bot = (theta_p2_ref - np.sin(theta_p2_ref) *
-                        np.cos(theta_p2_ref)) + (ct * minus_cos_theta_ref *
+                        np.cos(theta_p2_ref)) + (ct2 * minus_cos_theta_ref *
                         (theta_d2_ref - np.sin(theta_d2_ref) *
                         np.cos(theta_d2_ref)))
 

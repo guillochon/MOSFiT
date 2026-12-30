@@ -161,21 +161,23 @@ def test_photometry_trapz():
     }
     out = phot.process(**kwargs)
     zp1 = 1.1
-    trans_i = np.interp(wavs, wavs, trans)
-    yvals = trans_i * seds / zp1
-    eff = np.trapezoid(yvals, wavs, axis=-1) / phot._filter_integrals[0]
+    fine = np.linspace(wavs[0], wavs[-1], 160001)
+    trans_i = np.interp(fine, wavs, trans)
+    eff = np.array([
+        np.trapezoid(trans_i * np.interp(fine, wavs, sed), fine)
+        for sed in seds]) / zp1 / phot._filter_integrals[0]
     from mosfit.constants import FOUR_PI, MPC_CGS
     ldist = np.log10(FOUR_PI * (100.0 * MPC_CGS) ** 2)
     mags = -0.0 - MAG_FAC * (np.log10(eff) - ldist)
     np.testing.assert_allclose(out['model_observations'], mags, rtol=1e-10)
     out2 = phot.process(**kwargs)
     np.testing.assert_allclose(out2['model_observations'], mags, rtol=1e-10)
-    assert phot._trans_on_sample[0] is not None
-    print('Photometry band-grouped trapz matches serial formula')
+    assert phot._trans_weights[0] is not None
+    print('Photometry band-grouped integral matches serial formula')
 
 
 def test_photometry_filter_cache_interp():
-    """Cached filter interp matches on-the-fly np.interp when grids differ."""
+    """Cached filter weights match a fine integral when grids differ."""
     from mosfit.modules.observables.photometry import Photometry
     from mosfit.constants import FOUR_PI, MAG_FAC, MPC_CGS
 
@@ -233,18 +235,18 @@ def test_photometry_filter_cache_interp():
         'seds': seds,
     }
     out = phot.process(**kwargs)
-    trans_i = np.interp(sample, native, trans)
     zp1 = 1.05
-    yvals = trans_i * seds / zp1
-    eff = np.trapezoid(yvals, sample, axis=-1) / phot._filter_integrals[0]
+    fine = np.linspace(sample[0], sample[-1], 160001)
+    trans_i = np.interp(fine, native, trans)
+    eff = np.array([
+        np.trapezoid(trans_i * np.interp(fine, sample, sed), fine)
+        for sed in seds]) / zp1 / phot._filter_integrals[0]
     ldist = np.log10(FOUR_PI * (80.0 * MPC_CGS) ** 2)
     mags = - MAG_FAC * (np.log10(eff) - ldist)
     np.testing.assert_allclose(out['model_observations'], mags, rtol=1e-10)
-    np.testing.assert_allclose(phot._trans_on_sample[0], trans_i, rtol=0,
-                               atol=0)
     out2 = phot.process(**kwargs)
     np.testing.assert_allclose(out2['model_observations'], mags, rtol=1e-10)
-    print('Photometry filter cache matches np.interp')
+    print('Photometry filter weights match a fine integral')
 
 
 def test_diagonal_residuals():
