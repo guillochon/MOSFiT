@@ -57,22 +57,27 @@ class Kernel(Array):
                 self._band_v_vars[key.split('-')[-1]] = kwargs[key]
 
         if self._variance_bands:
+            # Rows without a filter (radio, bolometric) have negative indices
+            # and use the general variance directly (X-ray bands use '').
             self._o_variance_bands = [
-                self._variance_bands[i] for i in self._all_band_indices
+                self._variance_bands[i] if i >= 0 else None
+                for i in self._all_band_indices
             ]
 
             self._band_vs = np.array([
+                self._variance if i is None else
                 self._band_v_vars.get(i, self._variance) if isinstance(
                     i, string_types) else
-                (i[0] * self._band_v_vars.get(i[1][0], self._variance) +
-                 (1.0 - i[0]) * self._band_v_vars.get(i[1][0], self._variance))
+                ((1.0 - i[0]) * self._band_v_vars.get(
+                    i[1][0], self._variance) +
+                 i[0] * self._band_v_vars.get(i[1][1], self._variance))
                 for i in self._o_variance_bands
             ])
         else:
             self._band_vs = np.full(
                 len(self._all_band_indices), self._variance)
 
-        # Compute relative errors for count-based observations.
+        # Compute relative errors for observations that are not magnitudes.
         self._band_vs[self._count_inds] = (
             10.0**(self._band_vs[self._count_inds] / 2.5) -
             1.0) * self._model_observations[self._count_inds]
@@ -116,9 +121,7 @@ class Kernel(Array):
         self._observed = np.array(kwargs.get('observed', []), dtype=bool)
         self._observation_types = kwargs.get('observation_types')
         self._n_obs = len(self._observed)
-        self._count_inds = np.logical_and(
-            self._observation_types != 'magnitude',
-            self._observation_types != 'luminosity')
+        self._count_inds = self._observation_types != 'magnitude'
 
         self._o_times = self._times[self._observed]
         self._o_waves = self._waves[self._observed]
