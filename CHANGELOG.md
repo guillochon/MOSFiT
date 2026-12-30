@@ -20,8 +20,61 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-30
+
+Bug fixes across the samplers, priors, X-ray extinction, circumstellar models
+and non-magnitude data, plus new filter definitions and a live-point option for
+`dynesty`. Several of these change fit results; the cases to check before
+comparing with earlier fits are:
+
+- `slsn`, `slsnni`, `ia` and `fallback` fits to photometry that is not in time
+  order. The SED normalisation was applied to the wrong observations, so these
+  fits will change. Fits to time-ordered photometry are unaffected by this fix.
+- Default `dynesty` runs (without `-R`), which now stop at the documented
+  evidence threshold and keep their live points.
+- `csm` and `csmni`, which use a regenerated table of self-similar solutions.
+- LSST/Rubin photometry, which now uses the v1.9 throughputs.
+- UV and X-ray data affected by host absorption, `arbitrary` and `powerlaw`
+  priors, bolometric fits to multi-component models, radio, X-ray and other
+  flux-like data, and `--variance-for-each band`. Details are below.
+
+### Added
+
+- `--live-points-per-dim`, the number of `dynesty` live points per free
+  parameter (default 20, as before). Raising it helps with multimodal
+  posteriors.
+- Filter rules for WINTER *Y*, *J* and *Hs*, with their transmission curves
+  bundled, and the remaining HST ACS/SBC long-pass (`F115LP`, `F140LP`,
+  `F165LP`) and Keck/LRIS (`B`, `V`, `R`, plus Vega-system `g`) filters.
+
+### Changed
+
+- LSST *ugrizy* filters use the v1.9 throughputs (`LSST/LSSTv19.*` on SVO),
+  which are bundled in place of the older `LSST/LSST.*` curves.
+- `csm_table.dat` was regenerated with a converged solver
+  (`make_csm_table.py`). The `A` coefficient changes by a median of 1.5% and
+  by up to 34% near `s ~ 1.8`, `n ~ 13`; the shock radii change by less than
+  0.25%.
+- `csmconstraints` is no longer listed in the `csm` and `csmni` models. Its
+  score never reached the likelihood, so removing it does not change fits. The
+  module is kept, and now interpolates `beta_F` and `A` from `csm_table.dat`
+  instead of using the `s = 2` values for every nonzero `s`.
+- Removed an outdated `WFIRST/WFI.F184` filter rule that duplicated the Roman
+  one.
+
 ### Fixed
 
+- `dynesty` 3.2.0 removed an attribute that MOSFiT read for its progress
+  display, so every `dynesty` fit crashed when that version was installed.
+- `-c` crashed with `AttributeError: 'Nester' object has no attribute
+  '_all_chain'` under the default `dynesty` sampler. `chain.h5` now holds the
+  raw nested samples; their weights are in `walkers.h5`.
+- `csm` and `csmni` returned `NaN` luminosities when the diffusion time was
+  much shorter than the time since explosion, because the diffusion integral
+  overflowed.
+- Photometry was excluded when an exclusion flag such as `includeshost` was
+  present but explicitly `false`.
+- LSST photometry labelled with the AB system fell back to SDSS *ugriz*.
 - `dynesty` without `-R` passed `False` as the evidence threshold, so runs
   always hit `-i` and broke out of `sample_initial` before adding the live
   points; the final reported `logz` now also reflects the last batch.
@@ -61,7 +114,9 @@ and this project follows [Semantic Versioning](https://semver.org/).
   instead of `CTIO/ANDICAM.R_YALO`.
 - `blackbody_cutoff` and `blackbody_supressed` took SED normalisation
   indices from the sorted-array position instead of the original array when
-  photometry was not time-ordered (`slsn`, `slsnni`, `ia`).
+  photometry was not time-ordered (`slsn`, `slsnni`, `ia`,
+  `fallback`). Fits to unsorted
+  photometry with these models will change.
 - Bolometric luminosity fits for multi-component models (`kilonova`, `bns`,
   `bns_generative`, `bns_magnetar`, `nsbh`, `nsbh_generative`, `shockni`)
   used only one component instead of summing all emitting components.
@@ -245,7 +300,8 @@ default sampler, and a NumPy 2 / Astropy 7 runtime.
 Last 1.x release on PyPI and conda-forge (`1.3`). Python 2-era packaging,
 ensemble MCMC default, NumPy 1.x, and a required PyTorch/mpi4py conda payload.
 
-[Unreleased]: https://github.com/guillochon/MOSFiT/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/guillochon/MOSFiT/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/guillochon/MOSFiT/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/guillochon/MOSFiT/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/guillochon/MOSFiT/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/guillochon/MOSFiT/compare/v2.0.0...v2.0.1
