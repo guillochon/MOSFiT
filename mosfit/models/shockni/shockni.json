@@ -208,9 +208,6 @@
         "inputs":[
             "losextinction",
             "lumdist"
-        ],
-        "replacements":{
-            "luminosities":"luminosities_nico"
-        }
+        ]
     }
 }

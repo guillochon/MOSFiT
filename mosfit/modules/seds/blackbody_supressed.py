@@ -147,9 +147,7 @@ class BlackbodyCutoff(SED):
             else:
                 seds[li, 0] = sed[0]
 
-        uniq_times = np.unique(self._times)
-        tsort = np.argsort(self._times)
-        uniq_is = np.searchsorted(self._times, uniq_times, sorter=tsort)
+        uniq_times, uniq_is = np.unique(self._times, return_index=True)
 
         bb_wavelengths = np.linspace(100, 100000, self.N_TERMS)
         norms = np.array([(R2 * self.STEF_CONST * T ** 4) / np.trapezoid(bbody_sup(bb_wavelengths,T,R2,self._cutoff_wavelength,self._alpha), bb_wavelengths) for T, R2 in zip(tp[uniq_is],rp2[uniq_is])])

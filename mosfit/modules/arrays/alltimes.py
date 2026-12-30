@@ -59,6 +59,10 @@ class AllTimes(Array):
                 axis=0).T
             for ki, key in enumerate(self._obs_keys):
                 setattr(self, '_' + key, self._all_observations[ki])
+            self._frequencies = np.array([
+                x / frequency_unit(y) if x is not None else None
+                for x, y in zip(self._frequencies, self._u_frequencies)
+            ])
         else:
             for key in list(
                     set(self._obs_keys) - set(['frequencies', 'observed'])):

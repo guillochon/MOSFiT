@@ -565,6 +565,27 @@
             "luminosities":"luminosities_mag"
         }
     },
+    "total_luminosity":{
+        "kind":"utility",
+        "class":"operator",
+        "inputs":[
+            "shock_cocoon",
+            "diffusion_aspherical",
+            "diffusion2",
+            "diffusion3",
+            "diffusion4"
+        ],
+        "operands":[
+            "luminosities_shock",
+            "luminosities_blue",
+            "luminosities_red",
+            "luminosities_purple",
+            "luminosities_mag"
+        ],
+        "operator":"+",
+        "result":"luminosities",
+        "wants_dense":true
+    },
     "photometry":{
         "kind":"observable",
         "supports":[
@@ -575,11 +596,9 @@
         ],
         "inputs":[
             "losextinction",
-            "lumdist"
-        ],
-        "replacements":{
-            "luminosities":"luminosities_mag"
-        }
+            "lumdist",
+            "total_luminosity"
+        ]
     },
     "likelihood":{
         "kind":"objective",

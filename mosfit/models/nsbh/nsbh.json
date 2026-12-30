@@ -513,6 +513,26 @@
             "luminosities":"luminosities_dyn"
         }
     },
+    "total_luminosity":{
+        "kind":"utility",
+        "class":"operator",
+        "inputs":[
+            "diffusion_aspherical",
+            "diffusion1",
+            "diffusion1b",
+            "diffusion2",
+            "diffusion3"
+        ],
+        "operands":[
+            "luminosities_thermal_blue",
+            "luminosities_thermal_purple",
+            "luminosities_magnetic",
+            "luminosities_dyn"
+        ],
+        "operator":"+",
+        "result":"luminosities",
+        "wants_dense":true
+    },
     "photometry":{
         "kind":"observable",
         "supports":[
@@ -523,11 +543,9 @@
         ],
         "inputs":[
             "losextinction",
-            "lumdist"
-        ],
-        "replacements":{
-            "luminosities":"luminosities_dyn"
-        }
+            "lumdist",
+            "total_luminosity"
+        ]
     },
     "nsbh_constraints":{
         "kind":"constraint",

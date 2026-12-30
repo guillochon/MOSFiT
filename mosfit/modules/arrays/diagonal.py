@@ -65,7 +65,7 @@ class Diagonal(Array):
             is_mag, y, np.where(is_lum, lum, fd)))
         obs_ok = np.isfinite(obs)
         finite_x = np.isfinite(x)
-        brighter = np.where(is_fd, x > obs, x < obs)
+        brighter = np.where(is_mag, x < obs, x > obs)
         use_resid = ((~u) & obs_ok) | (finite_x & obs_ok & brighter)
         residuals = np.where(use_resid, np.abs(x - obs), 0.0)
 
@@ -80,9 +80,11 @@ class Diagonal(Array):
         fdeu = self._e_u_fds_f
 
         mag_err = np.where(np.isnan(y) | (x > y), el, eu)
-        lum_err = np.where(np.isnan(lum) | (x > lum), lm_el, lm_eu)
-        cr_err = np.where(np.isfinite(ct) & (x > ct), ctel, cteu)
-        fd_err = np.where(np.isfinite(fd) & (x > fd), fdel, fdeu)
+        # Upper errors point towards brighter values: larger numbers for
+        # fluxes, smaller ones for magnitudes.
+        lum_err = np.where(np.isfinite(lum) & (x > lum), lm_eu, lm_el)
+        cr_err = np.where(np.isfinite(ct) & (x > ct), cteu, ctel)
+        fd_err = np.where(np.isfinite(fd) & (x > fd), fdeu, fdel)
         diag = np.where(is_cr, cr_err, np.where(
             is_mag, mag_err, np.where(is_lum, lum_err, fd_err)))
         diag = np.nan_to_num(diag, nan=0.0) ** 2
@@ -137,22 +139,27 @@ class Diagonal(Array):
         default_ul = kwargs['default_upper_limit_error']
         default_none = kwargs['default_no_error_bar_error']
 
-        def _fill_maglike(sym, sided):
+        def _fill_maglike(sym, sided, scale=None):
             e = _none_to_nan(sym)
             side = _none_to_nan(sided)
             both = np.isnan(e) & np.isnan(side)
             out = np.where(np.isnan(side), e, side)
-            out = np.where(both & self._upper_limits, default_ul, out)
-            out = np.where(both & ~self._upper_limits, default_none, out)
-            return out
+            default = np.where(self._upper_limits, default_ul, default_none)
+            if scale is not None:
+                # The defaults are in magnitudes.
+                default = (10.0 ** (default / 2.5) - 1.0) * np.abs(scale)
+            return np.where(both, default, out)
 
         # Magnitudes first
         # Note: Upper limits (censored data) currently treated as a
         # half-Gaussian, this is very approximate and can be improved upon.
         self._e_u_mags = _fill_maglike(self._e_mags, self._e_u_mags)
         self._e_l_mags = _fill_maglike(self._e_mags, self._e_l_mags)
-        self._e_u_lums = _fill_maglike(self._e_lums_sym, self._e_u_lums)
-        self._e_l_lums = _fill_maglike(self._e_lums_sym, self._e_l_lums)
+        lums = _none_to_nan(self._lums)
+        self._e_u_lums = _fill_maglike(
+            self._e_lums_sym, self._e_u_lums, lums)
+        self._e_l_lums = _fill_maglike(
+            self._e_lums_sym, self._e_l_lums, lums)
 
         # Ignore upperlimits for countrate if magnitude is present.
         self._upper_limits[self._observation_types[
@@ -177,9 +184,8 @@ class Diagonal(Array):
         both_lf = np.isnan(e_fds) & np.isnan(e_l_fds)
         self._e_u_fds = np.where(both_uf, fds, np.where(np.isnan(e_u_fds),
                                                         e_fds, e_u_fds))
-        self._e_l_fds = np.where(
-            self._upper_limits, 0.0,
-            np.where(both_lf, fds, np.where(np.isnan(e_l_fds), e_fds, e_l_fds)))
+        self._e_l_fds = np.where(both_lf, fds, np.where(np.isnan(e_l_fds),
+                                                        e_fds, e_l_fds))
 
         u_fds = np.asarray(self._u_fds, dtype=object)
         units = np.array([

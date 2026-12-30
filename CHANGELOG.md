@@ -59,6 +59,31 @@ and this project follows [Semantic Versioning](https://semver.org/).
   returned sorted rows when input phases were unsorted.
 - ANDICAM `R_YALO` in `filterrules.json` mapped to `CTIO/ANDICAM.B_YALO`
   instead of `CTIO/ANDICAM.R_YALO`.
+- `blackbody_cutoff` and `blackbody_supressed` took SED normalisation
+  indices from the sorted-array position instead of the original array when
+  photometry was not time-ordered (`slsn`, `slsnni`, `ia`).
+- Bolometric luminosity fits for multi-component models (`kilonova`, `bns`,
+  `bns_generative`, `bns_magnetar`, `nsbh`, `nsbh_generative`, `shockni`)
+  used only one component instead of summing all emitting components.
+- Radio flux densities and X-ray count rates: collect `"supports"` kinds
+  before loading data (and convert `alltimes` output frequencies to Hz), fix
+  the radio mask and missing `1/(1+z)` factor, guard `Likelihood` against
+  zero variance instead of clamping small cgs variances to `1e-30`, and fix
+  X-ray count-rate masks, effective-area units, `1/ANG_CGS` factor, and
+  wavelength ordering.
+- Flux-like observations (count rates, flux densities, luminosities): fix
+  inverted upper-limit direction, swapped asymmetric error bars, zero error
+  on violated flux-density upper limits, and magnitude-unit variance/default
+  errors applied directly as erg/s on bolometric luminosities.
+- `--variance-for-each band` failed to interpolate between anchor bands (both
+  terms read the first anchor band and the weights were reversed), and radio/
+  bolometric rows with negative band indices read from the end of the band
+  table instead of using the general variance.
+- Output model errors for radio flux densities and X-ray count rates treated
+  `model_variances` (already in flux/count-rate units) as magnitudes and
+  applied `flux_density_unit('µJy')` a second time. Output `e_luminosity`
+  errors also change from raw magnitude values to erg/s through the `Kernel`
+  scaling of bolometric variances above.
 
 ## [2.1.1] - 2026-10-28
 
