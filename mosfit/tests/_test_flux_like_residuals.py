@@ -55,5 +55,19 @@ if __name__ == '__main__':
     # A luminosity limit without error bar gets 0.1 mag, not 0.1 erg / s.
     np.testing.assert_allclose(
         run('luminosity', 1e42, 2e42, ul=True)[1], 1e42 * (10 ** 0.04 - 1.0))
+
+    # A NaN model value on a flux-like upper limit must yield -inf, not a
+    # finite score from clamping NaN variance to MIN_COV_TERM.
+    from mosfit.modules.objectives.likelihood import Likelihood
+    like = Likelihood(name='likelihood', model=DummyModel())
+    for otype in ('countrate', 'fluxdensity', 'luminosity'):
+        resid, err, noise = run(
+            otype, 10.0, np.nan, ul=True, err=2.0, variance=0.1)
+        val = like.process(
+            fractions=[0.5], model_observations=np.array([np.nan]),
+            observed=[True], upperlimits=[True],
+            obandvs=np.array([noise]), kdiagonal=np.array([err ** 2]),
+            kresiduals=np.array([resid]))['value']
+        assert val == -np.inf, (otype, val)
     print('ok')
     sys.exit(0)
