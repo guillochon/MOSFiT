@@ -220,6 +220,7 @@ class Fitter(object):
                    post_burn=None,
                    gibbs=False,
                    slice_sampler_steps=-1,
+                   live_points_per_dim=None,
                    smooth_times=-1,
                    extrapolate_time=0.0,
                    limit_fitting_mjds=False,
@@ -472,6 +473,7 @@ class Fitter(object):
                             frack_step=frack_step,
                             gibbs=gibbs,
                             slice_sampler_steps=slice_sampler_steps,
+                            live_points_per_dim=live_points_per_dim,
                             pool=pool,
                             output_path=output_path,
                             suffix=suffix,
@@ -513,6 +515,7 @@ class Fitter(object):
                  fracking=True,
                  gibbs=False,
                  slice_sampler_steps=-1,
+                 live_points_per_dim=None,
                  pool=None,
                  output_path='',
                  suffix='',
@@ -562,7 +565,8 @@ class Fitter(object):
             self._sampler = Nester(self, model, iterations, burn, post_burn,
                                    num_walkers, convergence_criteria,
                                    convergence_type, gibbs, fracking,
-                                   frack_step)
+                                   frack_step,
+                                   live_points_per_dim=live_points_per_dim)
         elif self._method == 'ultranest' or self._method == 'ultranest-progressive':
             self._sampler = UltraNester(self, model, num_walkers=num_walkers,
                 slice_sampler_steps=slice_sampler_steps, progressive=self._method == 'ultranest-progressive')
@@ -637,7 +641,8 @@ class Fitter(object):
         extras = OrderedDict()
         samples_to_plot = self._sampler._nwalkers
 
-        if isinstance(self._sampler, Nester) and not self._sampler._generative:
+        if (isinstance(self._sampler, (Nester, UltraNester)) and
+                not self._sampler._generative):
             # Nested samples carry unequal weights, so pick which ones to
             # render by resampling against them. Prior draws are already
             # equally weighted and each one is a realization the user asked
@@ -740,30 +745,20 @@ class Fitter(object):
                             'frequencies'][i] * frequency_unit('GHz')
                         photodict[PHOTOMETRY.FLUX_DENSITY] = output[
                             'model_observations'][i] * flux_density_unit('µJy')
-                        photodict[PHOTOMETRY.E_LOWER_FLUX_DENSITY] = (
-                            photodict[PHOTOMETRY.FLUX_DENSITY] -
-                            (10.0**
-                             (np.log10(photodict[PHOTOMETRY.FLUX_DENSITY]) -
-                              output['model_variances'][i] / 2.5)) *
-                            flux_density_unit('µJy'))
-                        photodict[PHOTOMETRY.E_UPPER_FLUX_DENSITY] = (
-                            10.0**(np.log10(photodict[PHOTOMETRY.FLUX_DENSITY])
-                                   + output['model_variances'][i] / 2.5) *
-                            flux_density_unit('µJy') -
-                            photodict[PHOTOMETRY.FLUX_DENSITY])
+                        # `model_variances` is in the units of the model.
+                        e_fd = output['model_variances'][
+                            i] * flux_density_unit('µJy')
+                        photodict[PHOTOMETRY.E_LOWER_FLUX_DENSITY] = e_fd
+                        photodict[PHOTOMETRY.E_UPPER_FLUX_DENSITY] = e_fd
                         photodict[PHOTOMETRY.U_FREQUENCY] = 'GHz'
                         photodict[PHOTOMETRY.U_FLUX_DENSITY] = 'µJy'
                     elif output['observation_types'][i] == 'countrate':
                         photodict[PHOTOMETRY.
                                   COUNT_RATE] = output['model_observations'][i]
-                        photodict[PHOTOMETRY.E_LOWER_COUNT_RATE] = (
-                            photodict[PHOTOMETRY.COUNT_RATE] -
-                            (10.0**(np.log10(photodict[PHOTOMETRY.COUNT_RATE])
-                                    - output['model_variances'][i] / 2.5)))
-                        photodict[PHOTOMETRY.E_UPPER_COUNT_RATE] = (
-                            10.0**(np.log10(photodict[PHOTOMETRY.COUNT_RATE]) +
-                                   output['model_variances'][i] / 2.5) -
-                            photodict[PHOTOMETRY.COUNT_RATE])
+                        photodict[PHOTOMETRY.E_LOWER_COUNT_RATE] = output[
+                            'model_variances'][i]
+                        photodict[PHOTOMETRY.E_UPPER_COUNT_RATE] = output[
+                            'model_variances'][i]
                         photodict[PHOTOMETRY.U_COUNT_RATE] = 's^-1'
                     elif output['observation_types'][i] == 'luminosity':
                         photodict['luminosity'] = float(

@@ -22,6 +22,168 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `tde_shock` model: prompt nozzle-shock luminosity plus viscously
+  delayed accretion (Jiang, Guillochon & Loeb 2016; Guillochon &
+  Ramirez-Ruiz 2015). `Tviscous` follows the calibrated GR15 map
+  ``log10(T_visc/t_pk) = 1 + 2.1 log10((rp/rg)/47)`` (clipped to
+  [−1.5, 2]), with a per-event dex offset `tviscoffset` for population
+  synthesis. Each luminosity is capped at Eddington separately — the
+  accretion term before the viscous delay, the prompt shock before
+  they are summed — so L/L_Edd stays at most 2. Accretion follows
+  ``L = L_Edd ṁ/(1+ṁ)^p`` with fixed `eddslope` p = 1 (the harmonic
+  cap) by default; p > 1 declines at super-Eddington feeding rates.
+  ε_acc is drawn modestly around 0.03. Collision radius modes
+  (`rcollmode` 0/1/2, default 0 = r_p) keep the current
+  ε = f_rad r_g/r_p. The `tde` model is unchanged.
+
+## [2.2.0] - 2026-12-30
+
+Bug fixes across the samplers, priors, X-ray extinction, circumstellar models
+and non-magnitude data, plus new filter definitions and a live-point option for
+`dynesty`. Several of these change fit results; the cases to check before
+comparing with earlier fits are:
+
+- `slsn`, `slsnni`, `ia` and `fallback` fits to photometry that is not in time
+  order. The SED normalisation was applied to the wrong observations, so these
+  fits will change. Fits to time-ordered photometry are unaffected by this fix.
+- Default `dynesty` runs (without `-R`), which now stop at the documented
+  evidence threshold and keep their live points.
+- `csm` and `csmni`, which use a regenerated table of self-similar solutions.
+- LSST/Rubin photometry, which now uses the v1.9 throughputs.
+- UV and X-ray data affected by host absorption, `arbitrary` and `powerlaw`
+  priors, bolometric fits to multi-component models, radio, X-ray and other
+  flux-like data, and `--variance-for-each band`. Details are below.
+
+### Added
+
+- `--live-points-per-dim`, the number of `dynesty` live points per free
+  parameter (default 20, as before). Raising it helps with multimodal
+  posteriors.
+- Filter rules for WINTER *Y*, *J* and *Hs*, with their transmission curves
+  bundled, and the remaining HST ACS/SBC long-pass (`F115LP`, `F140LP`,
+  `F165LP`) and Keck/LRIS (`B`, `V`, `R`, plus Vega-system `g`) filters.
+
+### Changed
+
+- LSST *ugrizy* filters use the v1.9 throughputs (`LSST/LSSTv19.*` on SVO),
+  which are bundled in place of the older `LSST/LSST.*` curves.
+- `csm_table.dat` was regenerated with a converged solver
+  (`make_csm_table.py`). The `A` coefficient changes by a median of 1.5% and
+  by up to 34% near `s ~ 1.8`, `n ~ 13`; the shock radii change by less than
+  0.25%.
+- `csmconstraints` is no longer listed in the `csm` and `csmni` models. Its
+  score never reached the likelihood, so removing it does not change fits. The
+  module is kept, and now interpolates `beta_F` and `A` from `csm_table.dat`
+  instead of using the `s = 2` values for every nonzero `s`.
+- Removed an outdated `WFIRST/WFI.F184` filter rule that duplicated the Roman
+  one.
+
+### Fixed
+
+- `dynesty` 3.2.0 removed an attribute that MOSFiT read for its progress
+  display, so every `dynesty` fit crashed when that version was installed.
+- `-c` crashed with `AttributeError: 'Nester' object has no attribute
+  '_all_chain'` under the default `dynesty` sampler. `chain.h5` now holds the
+  raw nested samples; their weights are in `walkers.h5`.
+- `csm` and `csmni` returned `NaN` luminosities when the diffusion time was
+  much shorter than the time since explosion, because the diffusion integral
+  overflowed.
+- Photometry was excluded when an exclusion flag such as `includeshost` was
+  present but explicitly `false`.
+- LSST photometry labelled with the AB system fell back to SDSS *ugriz*.
+- `dynesty` without `-R` passed `False` as the evidence threshold, so runs
+  always hit `-i` and broke out of `sample_initial` before adding the live
+  points; the final reported `logz` now also reflects the last batch.
+- Loading weighted walkers via `-w` without replacement ignored the weights
+  and took the lowest-weight samples from nested-sampling files.
+- UltraNest output wrote light curves from the lowest-weight samples rather
+  than resampling by posterior weight, and `UltraNester` leaked mutable
+  default `sampler_kwargs`/`run_kwargs` across instances.
+- `Ensembler` burn-in redraw failed to reflect proposals exceeding `1.0`,
+  computed per-temperature MAD against all temperatures' medians, and omitted
+  the temperature `beta` weight when comparing fracking candidates and updating
+  `lnprob`.
+- X-ray/EUV line-of-sight absorption (`LOSExtinction`): fix swapped
+  `np.where` branches in `mm83`, convert optical depth to magnitudes
+  (`2.5 / ln(10)`), fix `_min_wavelength` units, and evaluate host
+  Lyman-limit masks in the host rest frame. Note: host absorption can now
+  change UV fits below `z ~ 1` where a filter's blue edge crosses the
+  Lyman limit (`z ~ 0.47` for GALEX FUV; `z ~ 0.75` for Swift
+  UVW2/UVM2/UVW1).
+- Prior modules: fix `PowerLaw.lnprior_pdf` to match its `prior_icdf` (for
+  both linear and log parameters), fix `Arbitrary` to use the user's PDF
+  directly with proper log-density and CDF bounds, and allow `mu=0` (and
+  `mu=1` with `log=True`) in `Gaussian`. Note: `arbitrary` prior files
+  written for the old formula (`Y` as a log10 rate density) will now give
+  different results. Also fix the power-law prior sign in `docs/models.rst`
+  (`x^{+alpha}`).
+- Setting `min_value == max_value` (or omitting bounds) on `Parameter`,
+  `PowerLaw`, or `Arbitrary` now keeps the fixed value instead of
+  overwriting `_value` with the model default (or `None`) or failing in
+  prior initialization.
+- `--extra-mjds` subtracted `min(times)` twice, `--extra-dates` and
+  `--extra-jds` appended strings causing a `TypeError`, and `--extra-phases`
+  without `maxdate` raised a `TypeError` instead of a `ValueError`.
+- `LynxSource` shifted phases when negative phases were requested and
+  returned sorted rows when input phases were unsorted.
+- ANDICAM `R_YALO` in `filterrules.json` mapped to `CTIO/ANDICAM.B_YALO`
+  instead of `CTIO/ANDICAM.R_YALO`.
+- `blackbody_cutoff` and `blackbody_supressed` took SED normalisation
+  indices from the sorted-array position instead of the original array when
+  photometry was not time-ordered (`slsn`, `slsnni`, `ia`,
+  `fallback`). Fits to unsorted
+  photometry with these models will change.
+- Bolometric luminosity fits for multi-component models (`kilonova`, `bns`,
+  `bns_generative`, `bns_magnetar`, `nsbh`, `nsbh_generative`, `shockni`)
+  used only one component instead of summing all emitting components.
+- Radio flux densities and X-ray count rates: collect `"supports"` kinds
+  before loading data (and convert `alltimes` output frequencies to Hz), fix
+  the radio mask and missing `1/(1+z)` factor, guard `Likelihood` against
+  zero variance instead of clamping small cgs variances to `1e-30`, and fix
+  X-ray count-rate masks, effective-area units, `1/ANG_CGS` factor, and
+  wavelength ordering.
+- Flux-like observations (count rates, flux densities, luminosities): fix
+  inverted upper-limit direction, swapped asymmetric error bars, zero error
+  on violated flux-density upper limits, and magnitude-unit variance/default
+  errors applied directly as erg/s on bolometric luminosities.
+- `--variance-for-each band` failed to interpolate between anchor bands (both
+  terms read the first anchor band and the weights were reversed), and radio/
+  bolometric rows with negative band indices read from the end of the band
+  table instead of using the general variance.
+- Output model errors for radio flux densities and X-ray count rates treated
+  `model_variances` (already in flux/count-rate units) as magnitudes and
+  applied `flux_density_unit('µJy')` a second time. Output `e_luminosity`
+  errors also change from raw magnitude values to erg/s through the `Kernel`
+  scaling of bolometric variances above.
+
+## [2.1.1] - 2026-10-28
+
+Filter curves can be downloaded from the SVO Filter Profile Service again,
+and the curves MOSFiT ships are included in the installed package.
+
+### Fixed
+
+- The SVO Filter Profile Service URL. Downloads used the retired path
+  `/svo/theory/fps3/fps.php`, which no longer resolves, so any band that was
+  not already cached failed. They now use
+  `http://svo2.cab.inta-csic.es/theory/fps/fps.php`. The error text no longer
+  says a cached filter will be used when none is on disk.
+
+### Changed
+
+- Palomar/ZTF g, r, and i curves are bundled with the package instead of
+  fetched from SVO while the Docker image builds. Hatch lists the filter
+  `.area`, `.dat`, and `.xml` files as build artifacts, so a wheel or sdist
+  install includes them and does not have to download every band at runtime.
+
+## [2.1.0] - 2026-09-23
+
+A rest-frame SED interface for external light-curve simulators such as
+LightCurveLynx, and lighter imports. Existing fits give the same results, but
+MOSFiT no longer writes a `modules/` directory into the working directory.
+
+### Added
+
 - `--lynx`, which reports the model as a rest-frame SED rather than as observed
   photometry: flux density in nJy at 10 pc on a wavelength grid of the user's
   choosing (`--lynx-wavelengths MIN MAX N`), with no redshift, time dilation or
@@ -45,19 +207,6 @@ and this project follows [Semantic Versioning](https://semver.org/).
   `dynesty`, `numba` and `llvmlite`. A CI job installs exactly that set and
   runs `--lynx` against it, so an eager import of the fitting stack fails
   there rather than in a user's environment.
-- `tde_shock` model: prompt nozzle-shock luminosity plus viscously
-  delayed accretion (Jiang, Guillochon & Loeb 2016; Guillochon &
-  Ramirez-Ruiz 2015). `Tviscous` follows the calibrated GR15 map
-  ``log10(T_visc/t_pk) = 1 + 2.1 log10((rp/rg)/47)`` (clipped to
-  [−1.5, 2]), with a per-event dex offset `tviscoffset` for population
-  synthesis. Each luminosity is capped at Eddington separately — the
-  accretion term before the viscous delay, the prompt shock before
-  they are summed — so L/L_Edd stays at most 2. Accretion follows
-  ``L = L_Edd ṁ/(1+ṁ)^p`` with fixed `eddslope` p = 1 (the harmonic
-  cap) by default; p > 1 declines at super-Eddington feeding rates.
-  ε_acc is drawn modestly around 0.03. Collision radius modes
-  (`rcollmode` 0/1/2, default 0 = r_p) keep the current
-  ε = f_rad r_g/r_p. The `tde` model is unchanged.
 
 ### Changed
 
@@ -167,6 +316,10 @@ default sampler, and a NumPy 2 / Astropy 7 runtime.
 Last 1.x release on PyPI and conda-forge (`1.3`). Python 2-era packaging,
 ensemble MCMC default, NumPy 1.x, and a required PyTorch/mpi4py conda payload.
 
-[Unreleased]: https://github.com/guillochon/MOSFiT/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/guillochon/MOSFiT/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/guillochon/MOSFiT/compare/v2.1.1...v2.2.0
+[2.1.1]: https://github.com/guillochon/MOSFiT/compare/v2.1.0...v2.1.1
+[2.1.0]: https://github.com/guillochon/MOSFiT/compare/v2.0.1...v2.1.0
+[2.0.1]: https://github.com/guillochon/MOSFiT/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/guillochon/MOSFiT/compare/v1.3...v2.0.0
 [1.3]: https://github.com/guillochon/MOSFiT/releases/tag/v1.3

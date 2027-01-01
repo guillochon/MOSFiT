@@ -141,7 +141,7 @@ class Transient(Module):
                 mbol_here = False
                 if any([x not in entry for x in req_subkeys]):
                     continue
-                if any([x in entry for x in exc_subkeys]):
+                if any([x in entry and entry[x] is not False for x in exc_subkeys]):
                     continue
                 if any([
                         x in entry and ((isinstance(entry[x], list) and any([
@@ -447,21 +447,19 @@ class Transient(Module):
             mint, maxt = (min(self._data['times']) - minet,
                           max(self._data['times']) + maxet)
 
-            if time_unit is None:
-                alltimes = time_list + [x for x in self._data['times']]
-            elif time_unit == 'mjd':
-                alltimes = [x - min(self._data[
-                    'times']) for x in time_list] + [
-                        x for x in self._data['times']]
+            # Same units as the observed times; the zero point is subtracted
+            # from all of them below.
+            if time_unit in (None, 'mjd'):
+                alltimes = list(time_list) + [x for x in self._data['times']]
             elif time_unit == 'phase':
                 if 'maxdate' not in self._data:
-                    raise(prt.message('no_maxdate', name))
+                    raise ValueError(prt.text('no_maxdate', [name]))
                 max_mjd = astrotime(self._data['maxdate'].replace(
                     '/', '-')).mjd
                 alltimes = [x + max_mjd for x in time_list] + [
                         x for x in self._data['times']]
             else:
-                raise('Unknown `time_unit`.')
+                raise ValueError('Unknown `time_unit`.')
             if smooth_times >= 0:
                 alltimes += list(
                     np.linspace(mint, maxt, max(smooth_times, 2)))

@@ -465,12 +465,16 @@ class Model(object):
 
         self.determine_free_parameters(fixed_parameters, released_parameters)
 
+        # The data module filters on these, so collect them before loading it.
+        for task in self._call_stack:
+            self._kinds_supported |= set(
+                self._call_stack[task].get('supports', []))
+
         for ti, task in enumerate(self._call_stack):
             cur_task = self._call_stack[task]
             self._modules[task].set_event_name(event_name)
             new_per = np.round(100.0 * float(ti) / len(self._call_stack))
             prt.message('loading_task', [task, new_per], inline=True)
-            self._kinds_supported |= set(cur_task.get('supports', []))
             if cur_task['kind'] == 'data':
                 success = self._modules[task].set_data(
                     data,
@@ -973,11 +977,19 @@ class Model(object):
                 low=0.0, high=1.0, size=self._num_free_parameters)
             draw = self.draw_from_icdf(draw)
             if walkers_pool:
-                if not replace:
+                have_weights = weights is not None and len(
+                    weights) and None not in weights
+                if not replace and not have_weights:
                     chosen_one = 0
                 else:
-                    chosen_one = np.random.choice(range(len(walkers_pool)),
-                                                  p=weights)
+                    # Nested sampling runs are stored in order of increasing
+                    # weight, so the weights matter without replacement too.
+                    probs = None
+                    if have_weights:
+                        probs = np.array(weights, dtype=float)
+                        probs /= np.sum(probs)
+                    chosen_one = np.random.choice(
+                        len(walkers_pool), p=probs)
                 for e, elem in enumerate(walkers_pool[chosen_one]):
                     if elem is not None:
                         draw[e] = elem
@@ -999,9 +1011,6 @@ class Model(object):
             del walkers_pool[chosen_one]
             if weights is not None:
                 del weights[chosen_one]
-                if weights and None not in weights:
-                    totw = np.sum(weights)
-                    weights = [x / totw for x in weights]
         return (p, score)
 
     def get_max_depth(self, tag, parent, max_depth):

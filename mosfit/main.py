@@ -393,6 +393,13 @@ def get_parser(printer=None):
         help=prt.text('slice_sampler_steps'))
 
     parser.add_argument(
+        '--live-points-per-dim',
+        dest='live_points_per_dim',
+        type=int,
+        default=None,
+        help=prt.text('parser_live_points_per_dim'))
+
+    parser.add_argument(
         '--run-until-converged',
         '-R',
         dest='run_until_converged',
@@ -654,7 +661,8 @@ def main():
             prt.message('no_dates_gen', warning=True)
         else:
             args.time_list += [
-                str(astrotime(x.replace('/', '-')).mjd) for x in args.date_list
+                float(astrotime(x.replace('/', '-')).mjd)
+                for x in args.date_list
             ]
             args.time_unit = 'mjd'
 
@@ -670,7 +678,8 @@ def main():
             prt.message('no_dates_gen', warning=True)
         else:
             args.time_list += [
-                str(astrotime(float(x), format='jd').mjd) for x in args.jd_list
+                float(astrotime(float(x), format='jd').mjd)
+                for x in args.jd_list
             ]
             args.time_unit = 'mjd'
 
@@ -713,8 +722,11 @@ def main():
             args.convergence_type = 'dlogz'
 
     if args.method in ('dynesty', 'ultranest'):
-        args.convergence_criteria = (0.02 if args.run_until_converged is True
-                                     else args.run_until_converged)
+        # `run_until_converged` is `False` without `-R` and `True` for a bare
+        # `-R`; both mean the default evidence threshold.
+        args.convergence_criteria = (
+            0.02 if isinstance(args.run_until_converged, bool)
+            else args.run_until_converged)
 
     if is_master():
         # Get hash of ourselves

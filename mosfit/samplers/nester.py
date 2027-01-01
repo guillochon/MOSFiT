@@ -22,7 +22,7 @@ class Nester(Sampler):
         self, fitter, model=None, iterations=2000, burn=None, post_burn=None,
             num_walkers=None, convergence_criteria=None,
             convergence_type='psrf', gibbs=False, fracking=True,
-            frack_step=20, **kwargs):
+            frack_step=20, live_points_per_dim=None, **kwargs):
         """Initialize `Nester` class."""
         super(Nester, self).__init__(fitter, num_walkers=num_walkers, **kwargs)
 
@@ -35,6 +35,9 @@ class Nester(Sampler):
         self._gibbs = gibbs
         self._fracking = fracking
         self._frack_step = frack_step
+        if live_points_per_dim is not None and live_points_per_dim < 1:
+            raise ValueError('live_points_per_dim must be >= 1')
+        self._live_points_per_dim = live_points_per_dim or 20
 
         self._ntemps = 1
 
@@ -56,6 +59,9 @@ class Nester(Sampler):
             # `draw_from_priors` already filled the output arrays.
             return
         self._pout = [self._results.samples]
+        # Full chain in (temps, walkers, steps, params) layout, as expected by
+        # the fitter when saving the chain (-c).
+        self._all_chain = np.asarray(self._results.samples)[None, None]
         self._lnprobout = [self._results.logl]
         self._weights = [np.exp(self._results.logwt - max(
             self._results.logwt))]
@@ -80,7 +86,7 @@ class Nester(Sampler):
         else:
             self._nwalkers = 2 * ndim
 
-        self._nlive = 20 * ndim
+        self._nlive = self._live_points_per_dim * ndim
 
         self._lnprob = None
         self._lnlike = None
@@ -131,7 +137,10 @@ class Nester(Sampler):
             self._niter = sampler.it - 1
             inner_ready = False
             for li, res in enumerate(sampler.sample_initial(
-                dlogz=nested_dlogz_init, nlive=self._nlive
+                dlogz=nested_dlogz_init, nlive=self._nlive,
+                # Let dynesty stop by itself, so that it still adds the
+                # remaining live points to the samples and the evidence.
+                maxiter=int(max_iter) if np.isfinite(max_iter) else None
             )):
                 if not inner_ready:
                     _disable_saved_bounds()
@@ -139,7 +148,13 @@ class Nester(Sampler):
                 ncall0 = ncall
                 loglstar = res.loglstar
                 self._logz = res.logz
-                logzvar = res.logzvar
+                # dynesty >= 3.2 dropped `logzvar` from IteratorResult; fall
+                # back to the Skilling estimate Var(ln Z) ~ H / nlive (used
+                # only for the progress display; the final error comes from
+                # `results.logzerr`).
+                logzvar = getattr(res, 'logzvar', None)
+                if logzvar is None:
+                    logzvar = max(float(res.h), 0.0) / self._nlive
                 nc = res.nc
                 eff = res.eff
                 delta_logz = res.delta_logz
@@ -147,9 +162,6 @@ class Nester(Sampler):
                 ncall += nc
                 self._niter += 1
                 max_iter -= 1
-
-                if max_iter < 0:
-                    break
 
                 if (self._fitter._maximum_walltime is not False and
                         self.time_running() >
@@ -250,6 +262,12 @@ class Nester(Sampler):
 
         if max_iter < 0:
             prt.message('max_iter')
+
+        # Report the evidence of the samples that are written out, including
+        # those from the last batch.
+        if getattr(self, '_results', None) is not None:
+            self._logz = self._results.logz[-1]
+            self._e_logz = self._results.logzerr[-1]
 
         if s_exception is not None:
             self._pool.close()

@@ -256,9 +256,8 @@ class Photometry(Module):
                             prt.message('dl_svo', [svopath], inline=True)
                             try:
                                 response = get_url_file_handle(
-                                    'http://svo2.cab.inta-csic.es'
-                                    '/svo/theory/fps3/'
-                                    'fps.php?PhotCalID=' + svopath,
+                                    'http://svo2.cab.inta-csic.es/'
+                                    'theory/fps/fps.php?PhotCalID=' + svopath,
                                     timeout=10)
                             except Exception:
                                 prt.message('cant_dl_svo', warning=True)
@@ -331,7 +330,7 @@ class Photometry(Module):
                     self._unique_bands[i]['origin'] = 'generated'
                 elif 'path' in band:
                     self._unique_bands[i]['origin'] = band['path']
-                    path = band['path']
+                    path = self._find_filter_file(band['path']) or band['path']
                 else:
                     raise RuntimeError(prt.text('bad_filter_rule'))
 
@@ -358,8 +357,11 @@ class Photometry(Module):
             if '{0}'.format(self._band_yunits[i]) == 'cm2':
                 xscale = (c.h * c.c /
                           u.Angstrom).cgs.value / self._band_xu[i]
+                # Tables are (energy, effective area in cm^2). Store them in
+                # order of increasing wavelength, as `np.interp` requires.
+                order = np.argsort(xvals)[::-1]
                 self._band_energies[
-                    i], self._band_areas[i] = xvals, yvals / xvals
+                    i], self._band_areas[i] = xvals[order], yvals[order]
                 self._band_wavelengths[i] = xscale / self._band_energies[i]
                 self._average_wavelengths[i] = np.trapezoid([
                     x * y
@@ -550,7 +552,7 @@ class Photometry(Module):
         if np.any(freq_rows):
             idx = np.flatnonzero(freq_rows)
             sed0 = _sed_col0(seds_in, idx)
-            eff_fluxes[idx] = sed0 / ANG_CGS * (
+            eff_fluxes[idx] = sed0 / zp1 / ANG_CGS * (
                 C_CGS / (frequencies[idx] ** 2))
 
         unique_bis = np.unique(band_indices[band_indices >= 0])
@@ -579,23 +581,20 @@ class Photometry(Module):
                 idx = np.flatnonzero(cr_rows)
                 areas = self._area_on_sample[bi]
                 sed_block = _sed_block(seds_in, idx)
-                yvals = areas * sed_block / zp1 / (
-                    H_C_ANG_CGS / wavs) / ANG_CGS
+                # Photons / s / Angstrom, times effective area.
+                yvals = areas * sed_block / zp1 / (H_C_ANG_CGS / wavs)
                 eff_fluxes[idx] = np.trapezoid(yvals, wavs, axis=-1)
         bi_arr = np.asarray(self._band_indices)
         phot_band = bi_arr >= 0
-        nbs = np.logical_and(
-            phot_band,
-            self._observation_types != 'luminosity',
-            np.logical_or(
-                self._observation_types == 'countrate',
-                self._observation_types == 'fluxdensity'))
-        ybs = np.logical_and(
-            phot_band,
-            self._observation_types != 'luminosity',
-            np.logical_or(
-                self._observation_types == 'magnitude',
-                self._observation_types == 'magcount'))
+        # Flux densities are given at a frequency and have no band index.
+        nbs = np.logical_or(
+            np.logical_and(
+                phot_band, self._observation_types == 'countrate'),
+            np.logical_and(
+                freq_rows, self._observation_types == 'fluxdensity'))
+        ybs = np.logical_and(phot_band, np.logical_or(
+            self._observation_types == 'magnitude',
+            self._observation_types == 'magcount'))
         cbs = self._observation_types == 'magcount'
 
         lum_mask = self._observation_types == 'luminosity'

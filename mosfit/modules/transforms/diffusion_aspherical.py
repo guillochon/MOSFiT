@@ -47,6 +47,10 @@ class DiffusionAspherical(Transform):
         new_lums = np.zeros_like(self._times_to_process)
         if len(self._dense_times_since_exp) < 2:
             return {self.dense_key('luminosities'): new_lums}
+        if (self._m_ejecta == 0.0 and self._tau_diff == 0.0
+                and self._v_ejecta > 0.0 and np.isfinite(self._trap_coeff)):
+            return {self.key('tau_diffusion'): self._tau_diff,
+                    self.dense_key('luminosities'): new_lums}
         min_te = min(self._dense_times_since_exp)
         tb = max(0.0, min_te)
         linterp = interp1d(
